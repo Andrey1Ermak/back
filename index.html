@@ -301,7 +301,7 @@ const shown=d=>slotsFor(d.day);
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(e.ar&&it.tw>0);
   const tag=it.side?'per side':'';
   let note='';
-  if(it.up)note=e.ar?`+${e.wstep} ${U} · ${e.how}`:`+${e.step} ${U}`;
+  if(it.up)note=e.ar?e.how:`+${e.step} ${U}`;
   if(it.down)note=`−${e.step} ${U}`;
   if(it.hold)note='Repeat';
   if(it.dl)note='Deload';
