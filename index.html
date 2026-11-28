@@ -121,8 +121,7 @@ const EX={
  lm:{n:'Single-Arm Landmine Press',cue:'At the top reach through — let the shoulder blade glide forward',u:'reps',side:1,w0:5,inc:2.5},
  y:{n:'Incline Prone Y-Raise',cue:'Thumbs up, shoulder blades to back pockets, 2 s at the top',u:'reps',w0:1,inc:.5},
  t:{n:'Incline Prone T-Raise',cue:'Squeeze shoulder blades together, 2 s at the top',u:'reps',w0:2,inc:.5},
- er:{n:'Side-Lying External Rotation',cue:'Towel under the elbow, 3 s down',u:'reps',side:1,w0:2,inc:.5},
- neck:{n:'Supine Chin Tuck Head Lift',cue:'Double chin first, lift the head 1–2 cm. Plate on a towel on the forehead',u:'reps',fixw:1},
+ fp:{n:'Cable Face Pull',cue:'Rope at eye level. Pull to the forehead, elbows high, rotate the hands back at the end',u:'reps',w0:10,inc:2.5},
  pec:{n:'Doorway Pec Stretch',cue:'Elbows at or above shoulder height',u:'sec'},
  trap:{n:'Upper Trap / Levator Stretch',cue:'Shoulder down, nose toward the armpit',u:'sec',side:1}};
 const WEEKS=12,PER=6,TOTAL=WEEKS*PER;
@@ -139,7 +138,6 @@ const r05=x=>Math.max(0,Math.round(x*4)/4);
 const wkOf=i=>Math.floor(i/PER)+1;
 const DL=w=>w===4||w===8||w===12;
 const PH=w=>w<=4?{n:2,r:12,rest:60,rpe:'RPE 6'}:w<=8?{n:3,r:10,rest:75,rpe:'RPE 7'}:{n:3,r:8,rest:90,rpe:'RPE 7–8'};
-const NECK=w=>w<=4?{r:8,hold:5,w:0}:w<=8?{r:8,hold:8,w:1.25}:{r:6,hold:10,w:2.5};
 function entries(k,wk){return S.log.filter(e=>e.week===wk&&e.items[k]).map(e=>e.items[k])}
 function weekOK(k,wk){const L=entries(k,wk);return L.every(it=>it.sets.length>=it.n&&it.sets.every(s=>+num(s.v)>=it.tv))}
 function lastW(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it){const ws=it.sets.map(s=>num(s.w)).filter(isFinite);return{w:ws.length?Math.max(...ws):NaN,week:S.log[j].week}}}return null}
@@ -152,10 +150,9 @@ function plan(k,week){const e=EX[k],ph=PH(week),dl=DL(week);
   if(k==='pa')return{n:1,v:15,rest:15};
   if(k==='pec')return{n:2,v:30,rest:15};
   if(k==='trap')return{n:2,v:30,rest:15};
-  if(k==='neck'){const p=NECK(week);return{n:dl?1:3,v:p.r,w:p.w,hold:p.hold,rest:30}}
   const W=weight(k,week);return{n:dl?1:ph.n,v:ph.r,w:W.w,held:W.held,rest:ph.rest}}
-const SLOTS=[['w1','roll'],['w2','pa'],['a1','row'],['a2','lm'],['b1','y'],['b2','t'],['c1','er'],['c2','neck'],['f1','pec'],['f2','trap']];
-const LITE=new Set(['c2','f1','f2']);
+const SLOTS=[['w1','roll'],['w2','pa'],['a1','row'],['a2','lm'],['b1','y'],['b2','t'],['c1','fp'],['f1','pec'],['f2','trap']];
+const LITE=new Set(['f1','f2']);
 const GROUPS=[['w','Warm-up'],['a','Set 1'],['b','Set 2'],['c','Set 3'],['f','Cool-down']];
 
 const DEF=()=>({v:1,ts:0,n:0,log:[],draft:null});
@@ -168,7 +165,7 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 function buildItem(k,i){const p=plan(k,wkOf(i)),e=EX[k];
   return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,hold:p.hold||0,held:!!p.held,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?String(p.w):''}))}}
 function newDraft(){const i=S.n;const d={i,lite:false,items:{}};for(const [s,k] of SLOTS)d.items[s]=buildItem(k,i);return d}
-function draft(){if(!S.draft||S.draft.i!==S.n||!S.draft.items)S.draft=newDraft();return S.draft}
+function draft(){if(!S.draft||S.draft.i!==S.n||!S.draft.items||SLOTS.some(([s,k])=>!S.draft.items[s]||S.draft.items[s].k!==k))S.draft=newDraft();return S.draft}
 const shown=d=>SLOTS.filter(([s])=>!d.lite||LITE.has(s));
 
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
@@ -181,7 +178,7 @@ const OPENG=new Set();
 function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>12 weeks done</h2><div class="mut">Start a new cycle: weights carry over from week 11.</div><button data-act="restart">New cycle</button></div>`;
   const d=draft(),w=wkOf(d.i);let h='';
   if(DL(w))h+=`<div class="note">Deload week: 1 set, same weights as last week.</div>`;
-  h+=`<div class="lite"><span class="mut">${d.lite?'E3 day: neck + stretches only':'Full session · '+PH(w).rpe}</span><button data-act="lite" class="${d.lite?'on':''}">E3 day</button></div>`;
+  h+=`<div class="lite"><span class="mut">${d.lite?'E3 day: stretches only':'Full session · '+PH(w).rpe}</span><button data-act="lite" class="${d.lite?'on':''}">E3 day</button></div>`;
   for(const [g,title] of GROUPS){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
     h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
   return h+`<button class="pri" data-act="finish">Finish session</button>`}

@@ -6,7 +6,7 @@ with sets, reps and kilograms planned and progressed automatically. Same design 
 - Weeks 1–3: 2×12 (RPE 6) · week 4: deload 1×12 · weeks 5–7: 3×10 (RPE 7) · week 8: deload · weeks 9–11: 3×8 (RPE 7–8) · week 12: deload.
 - Weight goes up one step a week if every set of the previous week was completed; otherwise it stays.
 - Enter your real weights in the first session — progression continues from what you log.
-- **E3 day** button: neck + stretches only, on days you do the E3 program.
+- **E3 day** button (neck work stays in E3): stretches only, on days you do the E3 program.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.
 
 ## Sync between devices
