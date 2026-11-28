@@ -16,7 +16,7 @@ Weekly gym program + daily posture block, 24 blocks of 6 sessions (a block is 6 
 - **Posture block:** session 1 is calibration (12 clean reps, ~4 in reserve). After every session the app recalibrates from what you logged:
   e1RM of the session → next weight along a slowing growth curve. Beat the target → weight goes up sooner; miss it → weight comes down.
   Blocks 1–8: 2×12 · 9–16: 2×10 · 17–24: 2×8.
-- **Abs every session**, progression once per block (if every session of the last block was completed): +2 reps (+5 s plank) up to 24 / 60 s → 2nd set → add weight and restart from 12 reps (plank 30 s), repeat. Weight: crunch — plate on the chest +5 lb, air bike — ankle weights +2.5 lb, tuck crunch — DB at the chest +5 lb, hip raise — DB between the feet +5 lb, plank — plate on the back +10 lb.
+- **Abs every session**, starting with a small weight from day 1 (12 reps / plank 30 s); progression once per block (if every session of the last block was completed): +2 reps (+5 s plank) up to 24 / 60 s → 2nd set → add weight and restart from 12 reps (plank 30 s), repeat. Weight: crunch — plate on the chest +5 lb, air bike — ankle weights +2.5 lb, tuck crunch — DB at the chest +5 lb, hip raise — DB between the feet +5 lb, plank — plate on the back +10 lb.
 - Sessions always go in order 1 → 6 → 1. Skipped calendar days change nothing: the next session is the next one in the rotation.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.
 

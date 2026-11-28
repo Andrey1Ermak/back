@@ -197,7 +197,7 @@ function dpTarget(k){const e=EX[k],L=lastItem(k);if(!L)return{w:e.w0,reps:e.t0.s
 /* пресс каждый день, цель растёт раз в блок (6 сессий), если все сессии прошлого блока выполнены:
    1) +2 повтора (+5 с планка) до потолка 24 / 60 с;  2) второй подход;
    3) 2 подхода на потолке → +вес (блин/гантель/утяжелители) и повторы снова с 12 (планка с 30 с), дальше по кругу */
-function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r0,w:0};
+function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r1,w:e.wstep,up:1}; /* старт сразу с небольшим весом */
   const w1=num(L.sets[0]&&L.sets[0].w),lw=isFinite(w1)?w1:(L.tw||0);
   if(week==null||L.week>=week)return{n:L.n,v:L.tv,w:lw};
   const prev=S.log.filter(x=>x.week===L.week&&x.items[k]).map(x=>x.items[k]);
