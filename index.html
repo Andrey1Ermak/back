@@ -214,8 +214,8 @@ function plan(k,week){const e=EX[k],ph=PH(week);
   const W=weight(k,week);return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
 /* пресс — каждый день */
 const ABS=['cr','ab','tc','hr','pl'];
-const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],...ABS.map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
-const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture · Set 1'],['b','Posture · Set 2'],['z','Abs'],['f','Cool-down']];
+const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','row'],['a2','lm'],['a3','y'],['a4','fp'],...ABS.map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
+const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture'],['z','Abs'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
 
