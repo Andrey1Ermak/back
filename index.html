@@ -114,7 +114,7 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 <header><div class="wrap">
 <div class="hrow"><h1 id="htitle">Upper Cross</h1><div class="sbox"><span id="sync"></span><button id="syncBtn">Sync</button></div></div>
 <div class="syncp" id="syncp" hidden><div class="srow"><input id="syncUrl" placeholder="Google Apps Script URL" autocomplete="off"><button id="syncSave">Save</button><button id="syncOff">Disconnect</button></div><div class="mut" id="syncErr"></div></div><div class="sub" id="hlast"></div>
-<div class="spine" id="spine" aria-label="Progress: 24 blocks of 6 sessions"></div>
+<div class="spine" id="spine" aria-label="Progress: 149 sessions"></div>
 </div></header>
 <nav id="nav" hidden></nav>
 <main><div class="wrap" id="view"></div></main>
@@ -160,7 +160,8 @@ const EX={
    тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
 const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','pc','opd']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['smp','sq','lr']},
   {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','ohe','tpd']},{d:'Post',t:'Posture',main:[]}];
-const WEEKS=24,PER=6,TOTAL=WEEKS*PER,U='lb';
+/* до 20 мая 2027 при 6 тренировках в неделю: 174 дня × 6/7 ≈ 149 сессий (≈ 25 блоков по 6) */
+const TOTAL=149,PER=6,WEEKS=Math.ceil(TOTAL/PER),U='lb';
 /* круг начинается с дня 5 (грудь + трицепс), дальше по порядку: 5 → 6 → 1 → 2 → 3 → 4 → 5 … */
 const START=4,dayOf=n=>(n+START)%PER;
 const VIEWS=[['today','Today']];
@@ -174,7 +175,7 @@ const fmt=x=>String(+(+x).toFixed(1));
    1–8: 2×12 RPE 6 · 9–16: 2×10 RPE 7 · 17–24: 2×8 RPE 7–8. Без разгрузок. */
 const wkOf=i=>Math.floor(i/PER)+1;
 const DL=w=>false;
-const PH=w=>w<=8?{n:2,r:12,rest:60,rpe:'RPE 6',rir:4}:w<=16?{n:2,r:10,rest:60,rpe:'RPE 7',rir:3}:{n:2,r:8,rest:60,rpe:'RPE 7–8',rir:2.5};
+const PH=w=>w<=8?{n:2,r:12,rest:60,rpe:'RPE 6',rir:4}:w<=17?{n:2,r:10,rest:60,rpe:'RPE 7',rir:3}:{n:2,r:8,rest:60,rpe:'RPE 7–8',rir:2.5};
 const SHORT=new Set(['y','fp']);
 function lastItem(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it&&it.sets.length)return Object.assign({week:S.log[j].week},it)}return null}
 function lastItems(k,n){const out=[];for(let j=S.log.length-1;j>=0&&out.length<n;j--){const it=S.log[j].items[k];if(it&&it.sets.length)out.push(Object.assign({week:S.log[j].week},it))}return out}
@@ -283,7 +284,7 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(
   if(e.dp||e.G||e.ar)h+=`<div class="eff">`+Object.entries(EFF).map(([c,t])=>`<button data-eff="${slot}.${c}" class="${(it.eff||'')===c?'on':''}">${t}</button>`).join('')+'</div>';
   return h+'</div>'}
 const OPENG=new Set();
-function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>24 weeks done</h2><div class="mut">Start a new cycle: weights carry over.</div><button data-act="restart">New cycle</button></div>`;
+function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>Program done</h2><div class="mut">Start a new cycle: weights carry over.</div><button data-act="restart">New cycle</button></div>`;
   const d=draft(),w=wkOf(d.i);let h='';
   for(const [g,title] of groupsFor(d.day)){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
     h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
