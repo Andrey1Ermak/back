@@ -151,7 +151,7 @@ const EX={
  pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60}};
 /* дни — это порядок сессий, а не дни недели */
 const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','opd','pc']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['sq','smp','lr']},
-  {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','tpd','ohe']},{d:'Abs',t:'Abs',main:['cr','ab','tc','hr','pl']}];
+  {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','tpd','ohe']},{d:'Post',t:'Posture',main:[]}];
 const WEEKS=24,PER=6,TOTAL=WEEKS*PER,U='lb';
 /* круг начинается с дня 5 (грудь + трицепс), дальше по порядку: 5 → 6 → 1 → 2 → 3 → 4 → 5 … */
 const START=4,dayOf=n=>(n+START)%PER;
@@ -194,18 +194,24 @@ function dpTarget(k){const e=EX[k],L=lastItem(k);if(!L)return{w:e.w0,reps:e.t0.s
   if(r.filter(x=>x<e.lo).length>=2)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(e.lo),down:1};
   return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(e.hi,Math.max(e.lo,(r[j]??r[r.length-1])+1)))}}
 /* пресс: +inc за выполненную сессию до потолка, на потолке +1 подход (до 3) */
-function arTarget(k){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r0};
-  const ok=L.sets.length>=L.n&&L.sets.every(s=>num(s.v)>=L.tv);if(!ok)return{n:L.n,v:L.tv};
-  if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc)};return{n:Math.min(3,L.n+1),v:e.cap}}
+/* пресс каждый день: цель растёт раз в блок (6 сессий), если все сессии прошлого блока выполнены;
+   +2 повтора (+5 с планка) до потолка, на потолке +1 подход (максимум 2) */
+function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r0};
+  if(week==null||L.week>=week)return{n:L.n,v:L.tv};
+  const prev=S.log.filter(x=>x.week===L.week&&x.items[k]).map(x=>x.items[k]);
+  const ok=prev.every(it=>it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv));if(!ok)return{n:L.n,v:L.tv};
+  if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc)};return{n:Math.min(2,L.n+1),v:e.cap}}
 function plan(k,week){const e=EX[k],ph=PH(week);
   if(k==='roll')return{n:1,v:45,rest:10};
   if(k==='pd')return{n:1,v:10,rest:10};
   if(k==='pec')return{n:1,v:30,rest:10};
   if(k==='po')return{n:1,v:45,rest:0};
-  if(e.ar){const t=arTarget(k);return{n:t.n,v:t.v,rest:15}}
+  if(e.ar){const t=arTarget(k,week);return{n:t.n,v:t.v,rest:15}}
   const W=weight(k,week);return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
-const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],['f1','pec'],['f2','po']];
-const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture · Set 1'],['b','Posture · Set 2'],['f','Cool-down']];
+/* пресс — каждый день */
+const ABS=['cr','ab','tc','hr','pl'];
+const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],...ABS.map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
+const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture · Set 1'],['b','Posture · Set 2'],['z','Abs'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
 
