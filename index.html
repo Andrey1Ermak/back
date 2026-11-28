@@ -97,6 +97,9 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 .tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
 .tbl th{background:var(--navy);color:#fff;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 4px}
 .tbl td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:2px 0 10px}
+.days button{min-height:34px;padding:2px;font-size:12px}
+.days button.on{background:var(--navy);color:#fff}
 .tbl tr.cur td{background:var(--stripe);font-weight:800;color:var(--navy)}
 </style>
 </head>
@@ -115,42 +118,59 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 <div class="rest" id="rest" hidden><div class="tw"><span class="md" id="rmd">Rest</span><span class="tm" id="rtm">0:30</span></div><div class="rb"><button data-r="-15">−15</button><button data-r="15">+15</button><button data-r="stop">Stop</button></div></div>
 <script>
 {
-/* ---------- упражнения ----------
-   w0 — стартовый вес (кг), inc — шаг прибавки. Вес в первой сессии можно поправить вручную:
-   дальше прогрессия считается от того, что реально записано. */
+/* ---------- упражнения (всё в фунтах, как в зале) ----------
+   Три типа:
+   • dp  — основной сплит, двойная прогрессия: держишь вес, добавляешь повторы до верхней границы,
+           когда все 3 подхода на верхней границе — +шаг веса и снова нижняя граница.
+   • cal — блок осанки, веса считаются по калибровке (см. ниже).
+   • ar  — пресс: +2 повтора (+5 с для планки) за выполненную сессию до потолка, потом +1 подход. */
 const EX={
  roll:{n:'Foam Roller Extension',cue:'3–4 levels between the shoulder blades',u:'sec'},
  pd:{n:'Band Pass-Through',cue:'Wide grip, arms straight, over the head and back. Narrow the grip as it gets easy',u:'reps',bw:1},
- row:{n:'Chest-Supported DB Row',cue:'Bench 30–45°. Shoulder blades down and back first, then pull',u:'reps',w0:12,inc:2,G:.30},
- lm:{n:'Single-Arm Landmine Press',cue:'At the top reach through — let the shoulder blade glide forward',u:'reps',side:1,w0:5,inc:2.5,G:.30},
- y:{n:'Incline Prone Y-Raise',cue:'Thumbs up, shoulder blades to back pockets, 2 s at the top',u:'reps',w0:2,inc:1,G:.50},
- fp:{n:'Cable Face Pull',cue:'Rope at eye level. Pull to the forehead, elbows high, rotate the hands back at the end',u:'reps',w0:10,inc:2.5,G:.35},
+ row:{n:'Chest-Supported DB Row',cue:'Bench 30–45°. Shoulder blades down and back first, then pull',u:'reps',w0:25,inc:5,G:.30},
+ lm:{n:'Single-Arm Landmine Press',cue:'At the top reach through — let the shoulder blade glide forward',u:'reps',side:1,w0:10,inc:5,G:.30},
+ y:{n:'Incline Prone Y-Raise',cue:'Thumbs up, shoulder blades to back pockets, 2 s at the top',u:'reps',w0:5,inc:2.5,G:.50},
+ fp:{n:'Cable Face Pull',cue:'Rope at eye level. Pull to the forehead, elbows high, rotate the hands back at the end',u:'reps',w0:25,inc:5,G:.35},
  pec:{n:'Rack Pec Stretch',cue:'Forearm on a rack upright or wall edge, elbow at or above shoulder height, turn the chest away',u:'sec',side:1},
- po:{n:'Bench Pullover Stretch',cue:'Light dumbbell, arms overhead, ribs down — let the weight pull into the lats and upper back',u:'sec'}};
-const WEEKS=24,PER=6,TOTAL=WEEKS*PER;
+ po:{n:'Bench Pullover Stretch',cue:'Light dumbbell, arms overhead, ribs down — let the weight pull into the lats and upper back',u:'sec'},
+ /* сплит: старт = вес, с которым ты сейчас чисто делаешь 3×8 */
+ lpd:{n:'Wide-Grip Lat Pulldown',cue:'Chest up, pull the bar to the upper chest, shoulder blades down first',u:'reps',dp:1,w0:140,lo:6,hi:10,step:5,t0:[8,8,8],rest:90,was:'140 × 8,8,8'},
+ pc:{n:'DB Alternating Preacher Curl',cue:'Full stretch at the bottom, no swinging',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
+ opd:{n:'One-Arm Cable Lat Pulldown',cue:'Pull the elbow down to the hip, feel the lat stretch at the top',u:'reps',side:1,dp:1,w0:60,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'65,65,60 × 8'},
+ sq:{n:'Smith Machine Squat',cue:'Feet slightly forward, depth you control, brace before each rep',u:'reps',dp:1,w0:130,lo:6,hi:10,step:10,t0:[8,8,8],rest:120,was:'140 × 8,8,6'},
+ smp:{n:'Smith Machine Shoulder Press',cue:'Bench upright, bar to chin level, ribs down — no arching',u:'reps',dp:1,w0:80,lo:6,hi:10,step:10,t0:[8,8,8],rest:90,was:'90 × 8,7,5'},
+ lr:{n:'Cable Lateral Raise',cue:'Lead with the elbow, stop at shoulder height, slow down',u:'reps',side:1,dp:1,w0:15,lo:8,hi:12,step:2.5,t0:[8,8,8],rest:60,was:'15 × 8,8,7'},
+ inc:{n:'Smith Machine Incline Bench',cue:'Shoulder blades pinned back and down, bar to upper chest',u:'reps',dp:1,w0:110,lo:6,hi:10,step:10,t0:[8,8,8],rest:90,was:'120 × 8,7,4'},
+ tpd:{n:'Rope Tricep Pushdown',cue:'Elbows pinned, split the rope at the bottom',u:'reps',dp:1,w0:40,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'40 × 8,8,8'},
+ ohe:{n:'Rope Overhead Tricep Extension',cue:'Elbows forward, deep stretch behind the head',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
+ cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
+ ab:{n:'Air Bike',cue:'Slow, elbow to opposite knee, lower back down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
+ tc:{n:'Tuck Crunch',cue:'Knees and chest meet in the middle',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
+ hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
+ pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60}};
+const DAYS=[{d:'Mon',t:'Back + Biceps',main:['lpd','opd','pc']},{d:'Tue',t:'Posture',main:[]},{d:'Wed',t:'Legs + Shoulders',main:['sq','smp','lr']},
+  {d:'Thu',t:'Posture',main:[]},{d:'Fri',t:'Chest + Triceps',main:['inc','tpd','ohe']},{d:'Sat',t:'Abs',main:['cr','ab','tc','hr','pl']}];
+const WEEKS=24,PER=6,TOTAL=WEEKS*PER,U='lb';
 const VIEWS=[['today','Today'],['plan','Plan']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayISO=()=>iso(new Date());
 const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:NaN};
-const r05=x=>Math.max(0,Math.round(x*4)/4);
+const fmt=x=>String(+(+x).toFixed(1));
 
-/* ---------- план на 24 недели ----------
-   1–8: 2×12 RPE 6 · 9–16: 2×10 RPE 7 · 17–24: 2×8 RPE 7–8. Без разгрузок.
-   Вес растёт на шаг раз в неделю, если на прошлой неделе все подходы выполнены. */
+/* ---------- блок осанки: 24 недели ----------
+   1–8: 2×12 RPE 6 · 9–16: 2×10 RPE 7 · 17–24: 2×8 RPE 7–8. Без разгрузок. */
 const wkOf=i=>Math.floor(i/PER)+1;
-const DL=w=>false; /* без разгрузочных недель */
-/* обычные подходы: отдых 60 с на базовых (тяга, лендмайн), 45 с на лёгких изолирующих. Цель ≤ 30 мин. */
+const DL=w=>false;
 const PH=w=>w<=8?{n:2,r:12,rest:60,rpe:'RPE 6',rir:4}:w<=16?{n:2,r:10,rest:60,rpe:'RPE 7',rir:3}:{n:2,r:8,rest:60,rpe:'RPE 7–8',rir:2.5};
 const SHORT=new Set(['y','fp']);
 function entries(k,wk){return S.log.filter(e=>e.week===wk&&e.items[k]).map(e=>e.items[k])}
 function weekOK(k,wk){const L=entries(k,wk);return L.every(it=>it.sets.length>=it.n&&it.sets.every(s=>+num(s.v)>=it.tv))}
-function lastW(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it){const ws=it.sets.map(s=>num(s.w)).filter(isFinite);return{w:ws.length?Math.max(...ws):NaN,week:S.log[j].week}}}return null}
-/* ---------- расчёт по калибровке ----------
-   Первая сессия — калибровка: вес на 12 чистых повторов с запасом ~4 (RPE 6).
-   e1RM (Эпли с учётом запаса) = вес × (1 + (повторы + 4)/30).
-   Рост e1RM к неделе w: × (1 + G·(1 − e^(−(w−1)/10))) — быстро в начале, потом медленнее.
-   Рабочий вес недели = e1RM_w / (1 + (повторы фазы + запас фазы)/30), округление до шага снаряда. */
+function lastItem(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it&&it.sets.length)return Object.assign({week:S.log[j].week},it)}return null}
+function lastW(k){const it=lastItem(k);if(!it)return null;const ws=it.sets.map(s=>num(s.w)).filter(isFinite);return{w:ws.length?Math.max(...ws):NaN,week:it.week}}
+/* калибровка осанки: первая сессия — вес на 12 чистых повторов с запасом ~4.
+   e1RM = вес × (1 + (повторы + 4)/30); рост e1RM × (1 + G·(1 − e^(−(w−1)/10)));
+   рабочий вес недели = e1RM_w / (1 + (повторы фазы + запас)/30), округление до шага снаряда. */
 const e1Of=(w,r,rir)=>w*(1+(r+rir)/30);
 function planW(k,week){const e=EX[k],b=S.base&&S.base[k];if(!b)return null;const ph=PH(week);
   const e1=b.e1*(1+e.G*(1-Math.exp(-(week-1)/10)));const raw=e1/(1+(ph.r+ph.rir)/30);
@@ -159,46 +179,64 @@ function weight(k,week){const e=EX[k],L=lastW(k),P=planW(k,week);
   if(P==null)return{w:L&&isFinite(L.w)?L.w:e.w0,calib:1};
   if(L&&isFinite(L.w)&&L.week<week&&!weekOK(k,L.week)&&P>L.w)return{w:L.w,held:1};
   return{w:P}}
-function plan(k,week){const e=EX[k],ph=PH(week),dl=DL(week);
+/* сплит: двойная прогрессия по последней записанной тренировке */
+function dpTarget(k){const e=EX[k],L=lastItem(k);if(!L)return{w:e.w0,reps:e.t0.slice()};
+  const w0=num(L.sets[0].w),lw=isFinite(w0)?w0:e.w0,r=L.sets.map(s=>num(s.v)||0),n=e.t0.length;
+  if(r.length>=n&&r.every(x=>x>=e.hi))return{w:lw+e.step,reps:Array(n).fill(e.lo),up:1};
+  if(r.filter(x=>x<e.lo).length>=2)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(e.lo),down:1};
+  return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(e.hi,Math.max(e.lo,(r[j]??r[r.length-1])+1)))}}
+/* пресс: +inc за выполненную сессию до потолка, на потолке +1 подход (до 3) */
+function arTarget(k){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r0};
+  const ok=L.sets.length>=L.n&&L.sets.every(s=>num(s.v)>=L.tv);if(!ok)return{n:L.n,v:L.tv};
+  if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc)};return{n:Math.min(3,L.n+1),v:e.cap}}
+function plan(k,week){const e=EX[k],ph=PH(week);
   if(k==='roll')return{n:1,v:45,rest:10};
   if(k==='pd')return{n:1,v:10,rest:10};
   if(k==='pec')return{n:1,v:30,rest:10};
   if(k==='po')return{n:1,v:45,rest:0};
-  const W=weight(k,week);return{n:dl?1:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
-const SLOTS=[['w1','roll'],['w2','pd'],['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],['f1','pec'],['f2','po']];
-const GROUPS=[['w','Warm-up'],['a','Set 1'],['b','Set 2'],['f','Cool-down']];
+  if(e.ar){const t=arTarget(k);return{n:t.n,v:t.v,rest:15}}
+  const W=weight(k,week);return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
+const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],['f1','pec'],['f2','po']];
+const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture · Set 1'],['b','Posture · Set 2'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
 
-const DEF=()=>({v:1,ts:0,n:0,log:[],draft:null,base:{}});
-function migrate(o){if(!o||typeof o!=='object'||o.v!==1)return DEF();return Object.assign(DEF(),o)}
+const DEF=()=>({v:2,ts:0,n:0,next:0,log:[],draft:null,base:{}});
+function migrate(o){if(!o||typeof o!=='object'||o.v!==2)return DEF();return Object.assign(DEF(),o)}
 let S;try{S=migrate(JSON.parse(localStorage.getItem('ucs-state')))}catch(e){S=DEF()}
 function save(){S.ts=Date.now();try{localStorage.setItem('ucs-state',JSON.stringify(S))}catch(e){}push()}
 let push=()=>{};
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3600)}
 
-function buildItem(k,i){const p=plan(k,wkOf(i)),e=EX[k];
-  return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,hold:p.hold||0,held:!!p.held,calib:!!p.calib,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?String(p.w):''}))}}
-function newDraft(){const i=S.n;const d={i,items:{}};for(const [s,k] of SLOTS)d.items[s]=buildItem(k,i);return d}
-function draft(){if(!S.draft||S.draft.i!==S.n||!S.draft.items||SLOTS.some(([s,k])=>!S.draft.items[s]||S.draft.items[s].k!==k))S.draft=newDraft();return S.draft}
-const shown=d=>SLOTS;
+function buildItem(k,i){const e=EX[k];
+  if(e.dp){const t=dpTarget(k);return{k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up,down:!!t.down,rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
+  const p=plan(k,wkOf(i));
+  return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
+function newDraft(day){const i=S.n;const d={i,day,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
+function draft(){const d=S.draft;if(!d||d.i!==S.n||!d.items||d.day==null||slotsFor(d.day).some(([s,k])=>!d.items[s]||d.items[s].k!==k))S.draft=newDraft(S.next||0);return S.draft}
+const shown=d=>slotsFor(d.day);
 
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
-  const tag=it.side?'per side':it.hold?`hold ${it.hold} s each rep`:'';
+  const tag=[it.side?'per side':'',e.dp?`${e.lo}–${e.hi} reps · +${e.step} ${U} at ${e.hi}`:''].filter(Boolean).join(' · ');
+  let note='';
+  if(it.calib)note='<br><b>Calibration:</b> pick a weight for 12 clean reps with ~4 left in the tank. Log the weight and reps you actually did — the posture plan is built from this.';
+  if(it.held)note=` · <b>same ${U}: last week was missed</b>`;
+  if(it.up)note=` · <b>+${e.step} ${U}: all sets hit ${e.hi} last time</b>`;
+  if(it.down)note=` · <b>−${e.step} ${U}: reps fell below ${e.lo}</b>`;
   let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}${tag?`<small>${tag}</small>`:''}</span></div>`;
-  h+=`<div class="cue">${esc(e.cue)}${it.calib?'<br><b>Calibration:</b> pick a weight for 12 clean reps with ~4 left in the tank. Log the weight and reps you actually did — the whole plan is built from this.':''}${it.held?' · <b>same kg: last week was missed</b>':''}</div>`;
-  h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>kg</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
+  h+=`<div class="cue">${esc(e.cue)}${note}</div>`;
+  h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>${U}</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
   return h+'</div>'}
 const OPENG=new Set();
-function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>24 weeks done</h2><div class="mut">Start a new cycle: weights carry over from week 24.</div><button data-act="restart">New cycle</button></div>`;
+function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>24 weeks done</h2><div class="mut">Start a new cycle: weights carry over.</div><button data-act="restart">New cycle</button></div>`;
   const d=draft(),w=wkOf(d.i);let h='';
-  if(DL(w))h+=`<div class="note">Deload week: 1 set, same weights as last week.</div>`;
-  h+=`<div class="lite"><span class="mut">${PH(w).rpe} · ≈ ${estMin(d)} min</span></div>`;
-  for(const [g,title] of GROUPS){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
+  h+=`<div class="days">`+DAYS.map((x,j)=>`<button data-day="${j}" class="${j===d.day?'on':''}">${x.d}</button>`).join('')+'</div>';
+  h+=`<div class="lite"><span class="mut">${DAYS[d.day].t} · posture ${PH(w).rpe} · ≈ ${estMin(d)} min</span></div>`;
+  for(const [g,title] of groupsFor(d.day)){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
     h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
   return h+`<button class="pri" data-act="finish">Finish session</button>`}
 let RUN=null;
-function afterOk(sl){const d=S.draft,g=sl[0],vis=shown(d),gs=GROUPS.map(x=>x[0]).filter(x=>vis.some(([s])=>s[0]===x)),done=gg=>vis.filter(([x])=>x[0]===gg).every(([x])=>d.items[x].sets.every(z=>z.ok));
+function afterOk(sl){const d=S.draft,g=sl[0],vis=shown(d),gs=groupsFor(d.day).map(x=>x[0]).filter(x=>vis.some(([s])=>s[0]===x)),done=gg=>vis.filter(([x])=>x[0]===gg).every(([x])=>d.items[x].sets.every(z=>z.ok));
   if(done(g)){OPENG.delete(g);const nx=gs.slice(gs.indexOf(g)+1).concat(gs).find(x=>!done(x));if(nx)OPENG.add(nx);save();render();
     const el=document.querySelector(`[data-grp="${nx||g}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
   save();render()}
@@ -206,30 +244,37 @@ let UNDO=null;
 function finish(){UNDO=JSON.stringify(S);const d=S.draft;const items={};
   for(const [k] of shown(d)){const it=d.items[k];const anyOk=it.sets.some(s=>s.ok);
     items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
-  S.base=S.base||{};for(const k in items){const e=EX[k];if(!e.G||S.base[k])continue;const tv=items[k].tv;
+  S.base=S.base||{};for(const k in items){const e=EX[k];if(!e.G||S.base[k])continue;
     const e1=Math.max(0,...items[k].sets.map(s=>{const w=num(s.w),r=num(s.v);return isFinite(w)&&w>0&&isFinite(r)&&r>0?e1Of(w,Math.min(r,20),4):0}));
     if(e1>0)S.base[k]={e1,date:todayISO()}}
-  S.log.push({i:d.i,week:wkOf(d.i),date:todayISO(),items});S.n++;S.draft=null;OPENG.clear();save();render();scrollTo(0,0);showUndo()}
+  S.log.push({i:d.i,week:wkOf(d.i),day:d.day,date:todayISO(),items});S.next=(d.day+1)%PER;S.n++;S.draft=null;OPENG.clear();save();render();scrollTo(0,0);showUndo()}
 function showUndo(){const u=document.getElementById('undo');u.hidden=false;clearTimeout(showUndo.t);showUndo.t=setTimeout(()=>{u.hidden=true;UNDO=null},8000)}
 document.getElementById('undo').addEventListener('click',e=>{if(!e.target.closest('button')||!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();document.getElementById('undo').hidden=true})
 
-function vPlan(){const ks=['row','lm','y','fp'],cw=Math.min(WEEKS,wkOf(S.n));
-  if(!ks.some(k=>S.base&&S.base[k]))return `<div class="card"><h2>Plan</h2><div class="mut">The plan is calculated after your first (calibration) session.</div></div>`;
-  let h=`<div class="card"><h2>Plan · kg</h2><div class="mut">Built from your calibration. If a week is missed, the weight holds until you hit it.</div><table class="tbl"><tr><th>Wk</th><th>Reps</th><th>Row</th><th>Landm.</th><th>Y</th><th>Face p.</th></tr>`;
+function vPlan(){const cw=Math.min(WEEKS,wkOf(S.n));
+  let h=`<div class="card"><h2>Split · next session</h2><div class="mut">Double progression: keep the weight, add a rep per set each session up to the top of the range. All sets at the top → +step and back to the bottom. Two sets below the range → −step.</div><table class="tbl"><tr><th>Exercise</th><th>Next</th><th>Range</th><th>Was</th></tr>`;
+  for(const day of DAYS)for(const k of day.main){const e=EX[k];if(!e.dp)continue;const t=dpTarget(k);
+    h+=`<tr><td style="text-align:left">${day.d} · ${esc(e.n)}</td><td>${fmt(t.w)} × ${t.reps.join(',')}</td><td>${e.lo}–${e.hi}</td><td>${esc(e.was)}</td></tr>`}
+  h+=`</table></div><div class="card"><h2>Abs · next session</h2><table class="tbl"><tr><th>Exercise</th><th>Next</th><th>Ceiling</th></tr>`;
+  for(const k of DAYS[5].main){const e=EX[k],t=arTarget(k);h+=`<tr><td style="text-align:left">${esc(e.n)}</td><td>${t.n} × ${t.v}${e.u==='sec'?' s':''}</td><td>${e.cap}${e.u==='sec'?' s':''}, then +1 set</td></tr>`}
+  h+='</table></div>';
+  const ks=['row','lm','y','fp'];
+  if(!ks.some(k=>S.base&&S.base[k]))return h+`<div class="card"><h2>Posture · ${U}</h2><div class="mut">Calculated after your first (calibration) session.</div></div>`;
+  h+=`<div class="card"><h2>Posture · ${U}</h2><div class="mut">Built from your calibration. If a week is missed, the weight holds until you hit it.</div><table class="tbl"><tr><th>Wk</th><th>Reps</th><th>Row</th><th>Landm.</th><th>Y</th><th>Face p.</th></tr>`;
   for(let w=1;w<=WEEKS;w++){h+=`<tr class="${w===cw?'cur':''}"><td>${w}</td><td>${PH(w).n}×${PH(w).r}</td>`+ks.map(k=>`<td>${planW(k,w)??'—'}</td>`).join('')+'</tr>'}
-  h+=`</table></div><div class="card"><h2>Calibration</h2><div class="mut">`+ks.map(k=>`${esc(EX[k].n)}: ${S.base[k]?'e1RM '+S.base[k].e1.toFixed(1)+' kg · '+S.base[k].date:'not yet'}`).join('<br>')+`</div><button data-act="recal" style="margin-top:10px">Recalibrate next session</button></div>`;
+  h+=`</table></div><div class="card"><h2>Calibration</h2><div class="mut">`+ks.map(k=>`${esc(EX[k].n)}: ${S.base[k]?'e1RM '+S.base[k].e1.toFixed(1)+' '+U+' · '+S.base[k].date:'not yet'}`).join('<br>')+`</div><button data-act="recal" style="margin-top:10px">Recalibrate posture next session</button></div>`;
   return h}
 const V={today:vToday,plan:vPlan};
 function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
-function spine(){const lite=new Set();
-  document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?(lite.has(i)?'l':'d'):i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
-  const w=Math.min(WEEKS,wkOf(S.n)),p=PH(w),sch=DL(w)?`deload 1×${p.r}`:`${p.n}×${p.r}`;
-  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Week ${w} of ${WEEKS} · day ${S.n%PER+1} of ${PER} · ${sch}`}
+function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
+  const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
+  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Week ${w} of ${WEEKS} · ${DAYS[d.day].d} · ${DAYS[d.day].t}`}
 function render(){const c=cur();document.getElementById('nav').innerHTML='<div class="wrap">'+VIEWS.map(([k,t])=>`<a href="#${k}" class="${k===c?'on':''}">${t}</a>`).join('')+'</div>';document.getElementById('view').innerHTML=V[c]();spine()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
 V$.addEventListener('input',e=>{const t=e.target,d=S.draft;if(t.dataset.set){const [k,j,f]=t.dataset.set.split('.');d.items[k].sets[j][f]=t.value;save()}});
 V$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=S.draft;
+  if(b.dataset.day!=null){const day=+b.dataset.day;if(d&&d.day!==day){if(Object.values(d.items).some(it=>it.sets.some(s=>s.ok))&&!confirmSwitch())return;S.draft=newDraft(day);OPENG.clear();save();render()}return}
   if(b.dataset.grp){const g=b.dataset.grp;OPENG.has(g)?OPENG.delete(g):OPENG.add(g);render();return}
   if(b.dataset.go){const k=b.dataset.go;if(RUN&&RUN.k===k){RUN=null;restStop();render();return}
     const [sl,j]=k.split('.');const it=d.items[sl],s=it.sets[j];const sec=Math.max(5,Math.round(+num(s.v)||30));
@@ -239,7 +284,9 @@ V$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(s.ok)afterOk(sl);else{save();render()}return}
   if(b.dataset.act==='finish')finish();
   else if(b.dataset.act==='recal'){S.base={};S.draft=null;save();location.hash='today'}
-  else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.filter(e=>e.week===24).map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
+  else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
+/* смена дня при уже отмеченных подходах: второй тап по тому же дню в течение 3 с подтверждает */
+let swT=0;function confirmSwitch(){if(Date.now()-swT<3000)return true;swT=Date.now();toast('Tap again to switch day — ticked sets will be lost');return false}
 /* ---------- таймер отдыха ---------- */
 const RT={end:0,ctx:null,nodes:[],iv:null};
 function beepAt(sec){try{if(!RT.ctx)RT.ctx=new (window.AudioContext||window.webkitAudioContext)();RT.ctx.resume();const now=RT.ctx.currentTime;RT.nodes=RT.nodes.filter(n=>{if(n.t>now+.05){try{n.os.stop()}catch(e){}return false}return true});
@@ -262,7 +309,7 @@ const setStatus=s=>{document.getElementById('sync').textContent=s};
 async function sync(){if(!syncUrl)return setStatus('');if(navigator.onLine===false)return setStatus('☁︎ offline');
   if(syncing){again=true;return}syncing=true;setStatus('☁︎ …');
   try{if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(syncUrl))throw new Error('The URL must look like https://script.google.com/macros/s/…/exec (copy the Web app URL from Deploy → Manage deployments).');let r;try{r=await fetch(syncUrl)}catch(e){throw new Error('Download failed. Usually the deployment access is not “Anyone”, or the script was not authorized. Redeploy: Deploy → Manage deployments → Edit → Who has access: Anyone.')}const txt=await r.text();let rem;try{rem=JSON.parse(txt)}catch(e){throw new Error('The script did not return JSON (HTTP '+r.status+'). Open the script, run doGet once to grant Drive access, then create a new deployment version.')}
-    const R2=rem&&rem.s&&rem.s.v===1?rem.s:null;
+    const R2=rem&&rem.s&&rem.s.v===2?rem.s:null;
     if(R2&&(R2.ts||0)>(S.ts||0)){S=migrate(R2);try{localStorage.setItem('ucs-state',JSON.stringify(S))}catch(e){}render()}
     else if(!R2||(S.ts||0)>(R2.ts||0)){const p=await fetch(syncUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({s:S})});const pt=await p.text();if(!pt.trim().startsWith('{'))throw new Error('Upload: script did not return JSON (HTTP '+p.status+')')}
     document.getElementById('syncErr').textContent='';document.getElementById('syncMsg').textContent='';setStatus('☁︎ ✓')}

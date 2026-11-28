@@ -1,17 +1,22 @@
 # Upper Cross
 
-Daily 24-week program for upper crossed syndrome: the same exercise pool every day, 6 sessions a week,
-with sets, reps and kilograms planned and progressed automatically. Same design as **Neck & Thoracic**.
+Weekly gym program + daily posture block, 24 weeks, 6 sessions a week. Same design as **Neck & Thoracic**. All weights in lb.
 
-- 4 exercises: chest-supported row, landmine press, incline Y-raise, face pull + rack pec stretch and bench pullover stretch.
-- Weeks 1–8: 2×12 (RPE 6) · weeks 9–16: 2×10 (RPE 7) · weeks 17–24: 2×8 (RPE 7–8). No deload weeks.
-- Straight sets: 60 s rest on row and landmine, 45 s on Y and face pull. ~17–20 min (estimate shown on the Today screen).
-- **Session 1 is calibration**: pick a weight for 12 clean reps with ~4 in reserve and log what you actually did.
-  The app estimates e1RM (Epley with reps in reserve), projects a slowing strength curve
-  (+30% row/landmine, +35% face pull, +50% Y-raise over 24 weeks) and converts it to working weights
-  for each phase, rounded to real equipment steps. The full table is on the **Plan** tab.
-- If a week is missed, the weight holds until you hit it. **Recalibrate** on the Plan tab rebuilds the plan from the next session.
-- Every session is the full routine: warm-up (foam roller + band pass-through), 4 exercises, stretches.
+| Day | Main | + every day |
+|---|---|---|
+| Mon | Wide-grip lat pulldown · one-arm lat pulldown · preacher curl | warm-up, posture block, stretches |
+| Tue | — | same |
+| Wed | Smith squat · Smith shoulder press · cable lateral raise | same |
+| Thu | — | same |
+| Fri | Smith incline bench · rope pushdown · rope overhead extension | same |
+| Sat | Crunch · air bike · tuck crunch · hip raise · plank | same |
+
+- **Split: double progression.** Start = the weight you currently do cleanly for 3×8. Each session add a rep per set up to the top of the range
+  (6–10 compound, 8–12 isolation). All sets at the top → +step (5 lb cable/DB, 10 lb Smith, 2.5 lb lateral raise) and back to the bottom. Two sets below the range → −step.
+- **Posture block:** session 1 is calibration (12 clean reps, ~4 in reserve); weights for 24 weeks are projected from it (Plan tab).
+  Weeks 1–8: 2×12 · 9–16: 2×10 · 17–24: 2×8.
+- **Abs:** +2 reps (+5 s plank) per completed session up to 24 reps / 60 s, then +1 set.
+- Day chips on Today switch the day if you train out of order; the next session defaults to the day after the last one.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.
 
 ## Sync between devices
