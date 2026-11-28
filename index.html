@@ -271,8 +271,8 @@ const V={today:vToday};
 function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
-  const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: day ${(L.day??0)+1} · ${dname(L)} · ${ago(L.date)}`:'First session';
-  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Block ${w}/${WEEKS} · session ${S.n+1}/${TOTAL} · now: day ${d.day+1} · ${DAYS[d.day].t}`}
+  const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'First session';
+  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Block ${w}/${WEEKS} · session ${S.n+1}/${TOTAL} · now: ${DAYS[d.day].t}`}
 function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
