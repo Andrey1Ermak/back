@@ -218,21 +218,20 @@ function draft(){const d=S.draft;if(!d||d.i!==S.n||!d.items||d.day==null||slotsF
 const shown=d=>slotsFor(d.day);
 
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
-  const tag=[it.side?'per side':'',e.dp?`${e.lo}–${e.hi} reps · +${e.step} ${U} at ${e.hi}`:''].filter(Boolean).join(' · ');
+  const tag=it.side?'per side':'';
   let note='';
-  if(it.calib)note='<br><b>Calibration:</b> pick a weight for 12 clean reps with ~4 left in the tank. Log the weight and reps you actually did — the posture plan is built from this.';
-  if(it.held)note=` · <b>same ${U}: last block was missed</b>`;
-  if(it.up)note=` · <b>+${e.step} ${U}: all sets hit ${e.hi} last time</b>`;
-  if(it.down)note=` · <b>−${e.step} ${U}: reps fell below ${e.lo}</b>`;
+  if(it.calib)note='<b>Calibration: 12 clean reps, ~4 in reserve</b>';
+  if(it.held)note=`<b>Same ${U}: last block missed</b>`;
+  if(it.up)note=`<b>+${e.step} ${U}</b>`;
+  if(it.down)note=`<b>−${e.step} ${U}</b>`;
   let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}${tag?`<small>${tag}</small>`:''}</span></div>`;
-  h+=`<div class="cue">${esc(e.cue)}${note}</div>`;
+  if(note)h+=`<div class="cue">${note}</div>`;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>${U}</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
   return h+'</div>'}
 const OPENG=new Set();
 function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>24 weeks done</h2><div class="mut">Start a new cycle: weights carry over.</div><button data-act="restart">New cycle</button></div>`;
   const d=draft(),w=wkOf(d.i);let h='';
   h+=`<div class="days">`+DAYS.map((x,j)=>`<button data-day="${j}" class="${j===d.day?'on':''}">${j+1} · ${x.d}</button>`).join('')+'</div>';
-  h+=`<div class="lite"><span class="mut">${DAYS[d.day].t} · posture ${PH(w).rpe} · ≈ ${estMin(d)} min</span></div>`;
   for(const [g,title] of groupsFor(d.day)){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
     h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
   return h+`<button class="pri" data-act="finish">Finish session</button>`}
