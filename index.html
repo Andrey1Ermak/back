@@ -98,6 +98,9 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 .tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
 .tbl th{background:var(--navy);color:#fff;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 4px}
 .tbl td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+.eff{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.eff button{min-height:32px;padding:2px;font-size:11px;border-color:var(--line);color:var(--muted)}
+.eff button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:2px 0 10px}
 .days button{min-height:34px;padding:2px;font-size:10px;letter-spacing:.02em;white-space:nowrap}
 .days button.on{background:var(--navy);color:#fff}
@@ -171,6 +174,8 @@ const DL=w=>false;
 const PH=w=>w<=8?{n:2,r:12,rest:60,rpe:'RPE 6',rir:4}:w<=16?{n:2,r:10,rest:60,rpe:'RPE 7',rir:3}:{n:2,r:8,rest:60,rpe:'RPE 7–8',rir:2.5};
 const SHORT=new Set(['y','fp']);
 function lastItem(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it&&it.sets.length)return Object.assign({week:S.log[j].week},it)}return null}
+function lastItems(k,n){const out=[];for(let j=S.log.length-1;j>=0&&out.length<n;j--){const it=S.log[j].items[k];if(it&&it.sets.length)out.push(Object.assign({week:S.log[j].week},it))}return out}
+const EFF={e:'Easy',o:'OK',h:'Hard'};
 function lastW(k){const it=lastItem(k);if(!it)return null;const ws=it.sets.map(s=>num(s.w)).filter(isFinite);return{w:ws.length?Math.max(...ws):NaN,week:it.week}}
 /* калибровка осанки: первая сессия — вес на 12 чистых повторов с запасом ~4.
    e1RM = вес × (1 + (повторы + 4)/30); рост e1RM × (1 + G·(1 − e^(−(w−1)/10)));
@@ -184,17 +189,28 @@ function planW(k,week){const e=EX[k],b=S.base&&S.base[k];if(!b)return null;const
   const raw=b.e1*curve(k,week)/curve(k,b.week)/(1+(ph.r+ph.rir)/30);
   return Math.max(e.inc,Math.round(raw/e.inc)*e.inc)}
 function weight(k,week){const P=planW(k,week);return P==null?{w:EX[k].w0,calib:1}:{w:P}}
-function recal(k,it,week){const rir=PH(week).rir;
+/* усилие уточняет запас: легко +2 повтора в запасе, тяжело −2 (минимум 0,5).
+   Выполнил: легко/нормально → max(факт, прогноз); тяжело → по факту (вес держится).
+   Не выполнил: первый раз база не меняется (вес держится), второй раз подряд — снижается до факта. */
+function recal(k,it,week){const eff=it.eff||'o',rir=Math.max(.5,PH(week).rir+(eff==='e'?2:eff==='h'?-2:0));
   const perf=Math.max(0,...it.sets.map(s=>{const w=num(s.w),r=num(s.v);return isFinite(w)&&w>0&&isFinite(r)&&r>0?e1Of(w,Math.min(r,20),rir):0}));
   if(!(perf>0))return;const b=S.base[k],ok=it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv&&num(s.w)>=it.tw);
   const proj=b?b.e1*curve(k,week)/curve(k,b.week):0;
-  S.base[k]={e1:ok?Math.max(perf,proj):perf,week,date:todayISO()}}
+  if(ok){S.base[k]={e1:eff==='h'?perf:Math.max(perf,proj),week,date:todayISO(),miss:0};return}
+  if(b&&!(b.miss>=1)){S.base[k]=Object.assign({},b,{miss:1});return}
+  S.base[k]={e1:perf,week,date:todayISO(),miss:0}}
 /* сплит: двойная прогрессия по последней записанной тренировке */
-function dpTarget(k){const e=EX[k],L=lastItem(k);if(!L)return{w:e.w0,reps:e.t0.slice()};
-  const w0=num(L.sets[0].w),lw=isFinite(w0)?w0:e.w0,r=L.sets.map(s=>num(s.v)||0),n=e.t0.length;
-  if(r.length>=n&&r.every(x=>x>=e.hi))return{w:lw+e.step,reps:Array(n).fill(e.lo),up:1};
-  if(r.filter(x=>x<e.lo).length>=2)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(e.lo),down:1};
-  return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(e.hi,Math.max(e.lo,(r[j]??r[r.length-1])+1)))}}
+/* усилие: легко → +2 повтора в подходе, нормально → +1, тяжело → цель не растёт.
+   Все подходы на верхней границе → +шаг (если не «тяжело»).
+   Ниже диапазона: первый раз — повтор той же цели, второй раз подряд — −шаг. */
+function dpTarget(k){const e=EX[k],LL=lastItems(k,2),L=LL[0],n=e.t0.length;if(!L)return{w:e.w0,reps:e.t0.slice()};
+  const wOf=it=>{const x=num(it.sets[0].w);return isFinite(x)?x:e.w0},lw=wOf(L),r=L.sets.map(s=>num(s.v)||0),eff=L.eff||'o';
+  const low=it=>it.sets.map(s=>num(s.v)||0).filter(x=>x<e.lo).length>=2;
+  if(r.length>=n&&r.every(x=>x>=e.hi)&&eff!=='h')return{w:lw+e.step,reps:Array(n).fill(e.lo),up:1};
+  if(low(L)){if(LL[1]&&low(LL[1])&&wOf(LL[1])===lw)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(e.lo),down:1};
+    return{w:lw,reps:L.tvs?L.tvs.slice():Array(n).fill(e.lo),hold:1}}
+  const inc=eff==='e'?2:eff==='h'?0:1;
+  return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(e.hi,Math.max(e.lo,(r[j]??r[r.length-1])+inc)))}}
 /* пресс: +inc за выполненную сессию до потолка, на потолке +1 подход (до 3) */
 /* пресс каждый день, цель растёт раз в блок (6 сессий), если все сессии прошлого блока выполнены:
    1) +2 повтора (+5 с планка) до потолка 24 / 60 с;  2) второй подход;
@@ -203,8 +219,9 @@ function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r1,w:
   const w1=num(L.sets[0]&&L.sets[0].w),lw=isFinite(w1)?w1:(L.tw||0);
   if(week==null||L.week>=week)return{n:L.n,v:L.tv,w:lw};
   const prev=S.log.filter(x=>x.week===L.week&&x.items[k]).map(x=>x.items[k]);
-  const ok=prev.every(it=>it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv));if(!ok)return{n:L.n,v:L.tv,w:lw};
-  if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc),w:lw};
+  const ok=prev.every(it=>it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv));if(!ok||prev.some(it=>it.eff==='h'))return{n:L.n,v:L.tv,w:lw};
+  const easy=prev.length&&prev.every(it=>it.eff==='e');
+  if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc*(easy?2:1)),w:lw};
   if(L.n<2)return{n:2,v:e.cap,w:lw};
   return{n:2,v:e.r1,w:lw+e.wstep,up:1}}
 function plan(k,week){const e=EX[k],ph=PH(week);
@@ -229,7 +246,7 @@ let push=()=>{};
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3600)}
 
 function buildItem(k,i){const e=EX[k];
-  if(e.dp){const t=dpTarget(k);return{k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up,down:!!t.down,rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
+  if(e.dp){const t=dpTarget(k);return{k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up,down:!!t.down,hold:!!t.hold,tvs:t.reps.slice(),rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
   const p=plan(k,wkOf(i));
   return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,up:!!p.up,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
 function newDraft(day){const i=S.n;const d={i,day,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
@@ -242,9 +259,11 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(
   if(it.calib)note='Calibration · RIR 4';
   if(it.up)note=e.ar?`+${e.wstep} ${U} · ${e.how}`:`+${e.step} ${U}`;
   if(it.down)note=`−${e.step} ${U}`;
+  if(it.hold)note='Repeat';
   const sub=[tag?esc(tag):'',note?`<em>${esc(note)}</em>`:''].filter(Boolean).join(' · ');
   let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}</span>${sub?`<span class="hint">${sub}</span>`:''}</div>`;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>${U}</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
+  if(e.dp||e.G||e.ar)h+=`<div class="eff">`+Object.entries(EFF).map(([c,t])=>`<button data-eff="${slot}.${c}" class="${(it.eff||'')===c?'on':''}">${t}</button>`).join('')+'</div>';
   return h+'</div>'}
 const OPENG=new Set();
 function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>24 weeks done</h2><div class="mut">Start a new cycle: weights carry over.</div><button data-act="restart">New cycle</button></div>`;
@@ -260,7 +279,7 @@ function afterOk(sl){const d=S.draft,g=sl[0],vis=shown(d),gs=groupsFor(d.day).ma
 let UNDO=null;
 function finish(){UNDO=JSON.stringify(S);const d=S.draft;const items={};
   for(const [k] of shown(d)){const it=d.items[k];const anyOk=it.sets.some(s=>s.ok);
-    items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
+    items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,tvs:it.tvs,eff:it.eff||'o',sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
   S.base=S.base||{};for(const k in items)if(EX[k].G)recal(k,items[k],wkOf(d.i));
   S.log.push({i:d.i,week:wkOf(d.i),day:d.day,date:todayISO(),items});S.n++;S.draft=null;OPENG.clear();save();render();scrollTo(0,0);showUndo()}
 function showUndo(){const u=document.getElementById('undo');u.hidden=false;clearTimeout(showUndo.t);showUndo.t=setTimeout(()=>{u.hidden=true;UNDO=null},8000)}
@@ -280,6 +299,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
 V$.addEventListener('input',e=>{const t=e.target,d=S.draft;if(t.dataset.set){const [k,j,f]=t.dataset.set.split('.');d.items[k].sets[j][f]=t.value;save()}});
 V$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=S.draft;
+  if(b.dataset.eff){const [sl,c]=b.dataset.eff.split('.');const it=d.items[sl];it.eff=it.eff===c?'':c;save();render();return}
   if(b.dataset.grp){const g=b.dataset.grp;OPENG.has(g)?OPENG.delete(g):OPENG.add(g);render();return}
   if(b.dataset.go){const k=b.dataset.go;if(RUN&&RUN.k===k){RUN=null;restStop();render();return}
     const [sl,j]=k.split('.');const it=d.items[sl],s=it.sets[j];const sec=Math.max(5,Math.round(+num(s.v)||30));

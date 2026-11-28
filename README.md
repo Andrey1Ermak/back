@@ -20,6 +20,11 @@ Weekly gym program + daily posture block, 24 blocks of 6 sessions (a block is 6 
 - Sessions always go in order 1 → 6 → 1. Skipped calendar days change nothing: the next session is the next one in the rotation.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.
 
+- **Effort tap** under every progressing exercise: Easy / OK / Hard (default OK).
+  Split: Easy +2 reps per set, OK +1, Hard — target holds (no weight jump either). Posture: effort adjusts the assumed reps in reserve (±2).
+  Abs: any Hard in the last block holds the step, all Easy doubles it.
+- **Two-strike rule:** one bad session never drops the weight — the target repeats. Two misses in a row → −step.
+
 ## Sync between devices
 
 1. Go to <https://script.google.com> → **New project**, paste `apps-script.gs`.
