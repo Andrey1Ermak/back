@@ -142,17 +142,17 @@ const EX={
  po:{n:'Bench Pullover Stretch',cue:'Light dumbbell, arms overhead, ribs down — let the weight pull into the lats and upper back',u:'sec'},
  /* сплит: старт = вес, с которым ты сейчас чисто делаешь 3×8 */
  lpd:{n:'Wide-Grip Lat Pulldown',cue:'Chest up, pull the bar to the upper chest, shoulder blades down first',u:'reps',dp:1,w0:140,lo:6,hi:10,step:5,t0:[8,8,8],rest:90,was:'140 × 8,8,8'},
- pc:{n:'DB Alternating Preacher Curl',cue:'Full stretch at the bottom, no swinging',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
- opd:{n:'One-Arm Cable Lat Pulldown',cue:'Pull the elbow down to the hip, feel the lat stretch at the top',u:'reps',side:1,dp:1,w0:60,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'65,65,60 × 8'},
- sq:{n:'Smith Machine Squat',cue:'Feet slightly forward, depth you control, brace before each rep',u:'reps',dp:1,w0:130,lo:6,hi:10,step:10,t0:[8,8,8],rest:120,was:'140 × 8,8,6'},
+ pc:{iso:1,n:'DB Alternating Preacher Curl',cue:'Full stretch at the bottom, no swinging',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
+ opd:{iso:1,n:'One-Arm Cable Lat Pulldown',cue:'Pull the elbow down to the hip, feel the lat stretch at the top',u:'reps',side:1,dp:1,w0:60,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'65,65,60 × 8'},
+ sq:{n:'Smith Machine Squat',cue:'Feet slightly forward, depth you control, brace before each rep',u:'reps',dp:1,w0:130,lo:6,hi:10,step:10,t0:[8,8,8,8],rest:120,was:'140 × 8,8,6'},
  smp:{n:'Smith Machine Shoulder Press',cue:'Bench upright, bar to chin level, ribs down — no arching',u:'reps',dp:1,w0:80,lo:6,hi:10,step:10,t0:[8,8,8],rest:90,was:'90 × 8,7,5'},
- lr:{n:'Cable Lateral Raise',cue:'Lead with the elbow, stop at shoulder height, slow down',u:'reps',side:1,dp:1,w0:15,lo:8,hi:12,step:2.5,t0:[8,8,8],rest:60,was:'15 × 8,8,7'},
- inc:{n:'Smith Machine Incline Bench',cue:'Shoulder blades pinned back and down, bar to upper chest',u:'reps',dp:1,w0:110,lo:6,hi:10,step:10,t0:[8,8,8],rest:90,was:'120 × 8,7,4'},
- tpd:{n:'Rope Tricep Pushdown',cue:'Elbows pinned, split the rope at the bottom',u:'reps',dp:1,w0:40,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'40 × 8,8,8'},
- ohe:{n:'Rope Overhead Tricep Extension',cue:'Elbows forward, deep stretch behind the head',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
+ lr:{iso:1,n:'Cable Lateral Raise',cue:'Lead with the elbow, stop at shoulder height, slow down',u:'reps',side:1,dp:1,w0:15,lo:8,hi:12,step:2.5,t0:[8,8,8],rest:60,was:'15 × 8,8,7'},
+ inc:{n:'Smith Machine Incline Bench',cue:'Shoulder blades pinned back and down, bar to upper chest',u:'reps',dp:1,w0:110,lo:6,hi:10,step:10,t0:[8,8,8,8],rest:90,was:'120 × 8,7,4'},
+ tpd:{iso:1,n:'Rope Tricep Pushdown',cue:'Elbows pinned, split the rope at the bottom',u:'reps',dp:1,w0:40,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'40 × 8,8,8'},
+ ohe:{iso:1,n:'Rope Overhead Tricep Extension',cue:'Elbows forward, deep stretch behind the head',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
  cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate on the chest'},
- ab:{n:'Air Bike',cue:'Slow, elbow to opposite knee, lower back down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate held at the chest, rotate the torso'},
- tc:{n:'Tuck Crunch',cue:'Knees and chest meet in the middle',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'dumbbell held at the chest'},
+ db:{n:'Dead Bug',cue:'Lower back pressed down, opposite arm and leg, slow',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate held over the chest, arms straight'},
+ sp:{n:'Side Plank',cue:'Hips high, straight line',u:'sec',side:1,ar:1,bw:1,r0:30,inc:5,cap:60,r1:30,wstep:5,how:'plate on the top hip'},
  hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'dumbbell between the feet'},
  pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on the upper back'}};
 /* дни — это порядок сессий, а не дни недели.
@@ -174,7 +174,22 @@ const fmt=x=>String(+(+x).toFixed(1));
 /* ---------- блок осанки: 24 недели ----------
    1–8: 2×12 RPE 6 · 9–16: 2×10 RPE 7 · 17–24: 2×8 RPE 7–8. Без разгрузок. */
 const wkOf=i=>Math.floor(i/PER)+1;
-const DL=w=>false;
+/* ---------- фазы и разгрузка ----------
+   Фазы по блокам: 1–8 · 9–17 · 18–25. Диапазоны повторов сплита:
+     базовые 8–12 → 6–10 → 5–8; изоляция 10–15 → 8–12 → 6–10.
+   Разгрузка: если в прошлом блоке 3+ оценок «Hard» (и прошлый блок сам не был разгрузкой),
+   текущий блок — подходов на ~40% меньше, вес прежний, цели не растут. */
+const phaseOf=w=>w<=8?0:w<=17?1:2;
+const RNG={c:[[8,12],[6,10],[5,8]],i:[[10,15],[8,12],[6,10]]};
+const rng=(k,w)=>RNG[EX[k].iso?'i':'c'][phaseOf(w)];
+const DLC={};
+function DL(w){if(w<=1)return false;if(DLC[w+'|'+S.log.length]!=null)return DLC[w+'|'+S.log.length];
+  const prev=S.log.filter(e=>e.week===w-1);let r=false;
+  if(prev.length&&!prev.some(e=>e.dl)){const hard=prev.reduce((a,e)=>a+Object.values(e.items).filter(it=>it.eff==='h').length,0);r=hard>=3}
+  return DLC[w+'|'+S.log.length]=r}
+const dlN=n=>Math.max(1,Math.round(n*.6));
+/* пересчёт веса под другое число повторов (Эпли), вниз до шага снаряда */
+const conv=(w,from,to,step)=>Math.max(step,Math.floor(w*(1+from/30)/(1+to/30)/step)*step);
 const PH=w=>w<=8?{n:2,r:12,rest:60,rpe:'RPE 6',rir:4}:w<=17?{n:2,r:10,rest:60,rpe:'RPE 7',rir:3}:{n:2,r:8,rest:60,rpe:'RPE 7–8',rir:2.5};
 const SHORT=new Set(['y','fp']);
 function lastItem(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it&&it.sets.length)return Object.assign({week:S.log[j].week},it)}return null}
@@ -207,36 +222,45 @@ function recal(k,it,week){const eff=it.eff||'o',rir=Math.max(.5,PH(week).rir+(ef
 /* усилие: легко → +2 повтора в подходе, нормально → +1, тяжело → цель не растёт.
    Все подходы на верхней границе → +шаг (если не «тяжело»).
    Ниже диапазона: первый раз — повтор той же цели, второй раз подряд — −шаг. */
-function dpTarget(k){const e=EX[k],LL=lastItems(k,2),L=LL[0],n=e.t0.length;if(!L)return{w:e.w0,reps:e.t0.slice()};
+function dpTarget(k,week){const t=dpCore(k,week);if(!DL(week))return t;
+  const n=dlN(t.reps.length);return{w:t.dl0?t.w:(t.lw??t.w),reps:(t.prev||t.reps).slice(0,n),dl:1}}
+function dpCore(k,week){const e=EX[k],[lo,hi]=rng(k,week),LL=lastItems(k,2),L=LL[0],n=e.t0.length;
+  if(!L){const r0=e.t0[0];return{w:r0<lo?conv(e.w0,r0,lo,e.step):e.w0,reps:Array(n).fill(Math.max(lo,Math.min(hi,r0))),dl0:1}}
   const wOf=it=>{const x=num(it.sets[0].w);return isFinite(x)?x:e.w0},lw=wOf(L),r=L.sets.map(s=>num(s.v)||0),eff=L.eff||'o';
-  const low=it=>it.sets.map(s=>num(s.v)||0).filter(x=>x<e.lo).length>=2;
-  if(r.length>=n&&r.every(x=>x>=e.hi)&&eff!=='h')return{w:lw+e.step,reps:Array(n).fill(e.lo),up:1};
-  if(low(L)){if(LL[1]&&low(LL[1])&&wOf(LL[1])===lw)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(e.lo),down:1};
-    return{w:lw,reps:L.tvs?L.tvs.slice():Array(n).fill(e.lo),hold:1}}
+  const prev=Array.from({length:n},(_,j)=>Math.max(1,r[j]??r[r.length-1]));
+  /* новая фаза: вес пересчитывается под новый диапазон, повторы — нижняя граница */
+  if(phaseOf(L.week)!==phaseOf(week)){const avg=r.reduce((a,x)=>a+x,0)/r.length;return{w:conv(lw,avg,lo,e.step),reps:Array(n).fill(lo),phase:1,lw,prev}}
+  if(L.dl)return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(hi,Math.max(lo,(L.tvs&&L.tvs[0])||lo))),lw,prev};
+  const low=it=>it.sets.map(s=>num(s.v)||0).filter(x=>x<lo).length>=2;
+  if(r.length>=n&&r.every(x=>x>=hi)&&eff!=='h')return{w:lw+e.step,reps:Array(n).fill(lo),up:1,lw,prev};
+  if(low(L)){if(LL[1]&&low(LL[1])&&wOf(LL[1])===lw)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(lo),down:1,lw,prev};
+    return{w:lw,reps:L.tvs&&L.tvs.length===n?L.tvs.slice():Array(n).fill(lo),hold:1,lw,prev}}
   const inc=eff==='e'?2:eff==='h'?0:1;
-  return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(e.hi,Math.max(e.lo,(r[j]??r[r.length-1])+inc)))}}
+  return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(hi,Math.max(lo,(r[j]??r[r.length-1])+inc))),lw,prev}}
 /* пресс: +inc за выполненную сессию до потолка, на потолке +1 подход (до 3) */
 /* пресс каждый день, цель растёт раз в блок (6 сессий), если все сессии прошлого блока выполнены:
    1) +2 повтора (+5 с планка) до потолка 24 / 60 с;  2) второй подход;
-   3) 2 подхода на потолке → +вес (блин/гантель/утяжелители) и повторы снова с 12 (планка с 30 с), дальше по кругу */
+   3) (без второго подхода, чтобы пресс оставался коротким) потолок → +вес (блин/гантель/утяжелители) и повторы снова с 12 (планка с 30 с), дальше по кругу */
 function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r1,w:e.wstep,up:1}; /* старт сразу с небольшим весом */
   const w1=num(L.sets[0]&&L.sets[0].w),lw=isFinite(w1)?w1:(L.tw||0);
   if(week==null||L.week>=week)return{n:L.n,v:L.tv,w:lw};
+  if(L.dl)return{n:Math.max(1,(lastItems(k,20).find(x=>!x.dl)||L).n),v:L.tv,w:lw};
   const prev=S.log.filter(x=>x.week===L.week&&x.items[k]).map(x=>x.items[k]);
   const ok=prev.every(it=>it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv));if(!ok||prev.some(it=>it.eff==='h'))return{n:L.n,v:L.tv,w:lw};
   const easy=prev.length&&prev.every(it=>it.eff==='e');
   if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc*(easy?2:1)),w:lw};
-  if(L.n<2)return{n:2,v:e.cap,w:lw};
-  return{n:2,v:e.r1,w:lw+e.wstep,up:1}}
+  return{n:1,v:e.r1,w:lw+e.wstep,up:1}}
 function plan(k,week){const e=EX[k],ph=PH(week);
   if(k==='roll')return{n:1,v:45,rest:10};
   if(k==='pd')return{n:1,v:10,rest:10};
   if(k==='pec')return{n:1,v:30,rest:10};
   if(k==='po')return{n:1,v:45,rest:0};
-  if(e.ar){const t=arTarget(k,week);return{n:t.n,v:t.v,w:t.w,up:t.up,rest:15}}
-  const W=weight(k,week);return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
+  if(e.ar){const t=arTarget(k,week);return DL(week)?{n:1,v:(lastItem(k)||{tv:t.v}).tv,w:t.w,dl:1,rest:15}:{n:t.n,v:t.v,w:t.w,up:t.up,rest:15}}
+  const W=weight(k,week);if(DL(week)){const L=lastW(k);return{n:1,v:ph.r,w:L&&isFinite(L.w)?L.w:W.w,dl:1,rest:SHORT.has(k)?45:ph.rest}}
+  return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
 /* пресс — каждый день */
-const ABS=['hr','cr','ab','tc','pl'];
+/* пресс: два упражнения на удержание корпуса (dead bug, боковая планка) вместо двух на сгибание */
+const ABS=['db','cr','sp','hr','pl'];
 /* ---------- отдых между подходами ----------
    База по типу упражнения (сек):
      тяжёлая база (присед) 150 · жимы в Смите и тяга верхнего блока 120 ·
@@ -245,7 +269,7 @@ const ABS=['hr','cr','ab','tc','pl'];
    Поправка на повторы (только базовые ≥ 90 с): меньше 8 повторов — дольше, больше 8 — короче (±15 с за 2 повтора).
    После последнего подхода — переход: 45 с, если следующее упражнение на другую мышцу; иначе обычный отдых. */
 const REST={sq:[150,'legs'],smp:[120,'delt'],inc:[120,'chest'],lpd:[120,'lats'],opd:[60,'lats'],pc:[75,'bi'],tpd:[75,'tri'],ohe:[75,'tri'],lr:[45,'delt'],
-  row:[75,'back'],lm:[45,'serr'],y:[45,'trap'],fp:[60,'rear'],cr:[30,'core'],ab:[30,'core'],tc:[30,'core'],hr:[30,'core'],pl:[30,'core'],
+  row:[75,'back'],lm:[45,'serr'],y:[45,'trap'],fp:[60,'rear'],cr:[30,'core'],db:[30,'core'],sp:[30,'core'],hr:[30,'core'],pl:[30,'core'],
   roll:[10,'mob'],pd:[10,'mob'],pec:[10,'mob'],po:[0,'mob']};
 function restFor(sl,j){const d=S.draft,it=d.items[sl],R=REST[it.k]||[60,'x'];let base=R[0];
   if(base>=90&&it.u==='reps')base=Math.max(60,base+Math.round((8-(+num(it.tv)||8))/2)*15);
@@ -267,9 +291,9 @@ let push=()=>{};
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3600)}
 
 function buildItem(k,i){const e=EX[k];
-  if(e.dp){const t=dpTarget(k);return{k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up,down:!!t.down,hold:!!t.hold,tvs:t.reps.slice(),rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
+  if(e.dp){const t=dpTarget(k,wkOf(i));return{k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up&&!t.dl,down:!!t.down&&!t.dl,hold:!!t.hold&&!t.dl,dl:!!t.dl,phase:!!t.phase&&!t.dl,rng:rng(k,wkOf(i)),tvs:t.reps.slice(),rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
   const p=plan(k,wkOf(i));
-  return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,up:!!p.up,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
+  return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,up:!!p.up,dl:!!p.dl,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
 function newDraft(day){const i=S.n;const d={i,day,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
 function draft(){const d=S.draft;if(!d||d.i!==S.n||!d.items||d.day!==dayOf(S.n)||slotsFor(d.day).some(([s,k])=>!d.items[s]||d.items[s].k!==k))S.draft=newDraft(dayOf(S.n));return S.draft}
 const shown=d=>slotsFor(d.day);
@@ -280,6 +304,8 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(
   if(it.up)note=e.ar?`+${e.wstep} ${U} · ${e.how}`:`+${e.step} ${U}`;
   if(it.down)note=`−${e.step} ${U}`;
   if(it.hold)note='Repeat';
+  if(it.dl)note='Deload';
+  if(it.phase)note=`New phase · ${it.rng[0]}–${it.rng[1]} reps`;
   const sub=[tag?esc(tag):'',note?`<em>${esc(note)}</em>`:''].filter(Boolean).join(' · ');
   let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}</span>${sub?`<span class="hint">${sub}</span>`:''}</div>`;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>${U}</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
@@ -299,9 +325,9 @@ function afterOk(sl){const d=S.draft,g=sl[0],vis=shown(d),gs=groupsFor(d.day).ma
 let UNDO=null;
 function finish(){UNDO=JSON.stringify(S);const d=S.draft;const items={};
   for(const [k] of shown(d)){const it=d.items[k];const anyOk=it.sets.some(s=>s.ok);
-    items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,tvs:it.tvs,eff:it.eff||'o',sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
-  S.base=S.base||{};for(const k in items)if(EX[k].G)recal(k,items[k],wkOf(d.i));
-  S.log.push({i:d.i,week:wkOf(d.i),day:d.day,date:todayISO(),items});S.n++;S.draft=null;OPENG.clear();save();render();scrollTo(0,0);showUndo()}
+    items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,tvs:it.tvs,dl:it.dl,eff:it.eff||'o',sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
+  S.base=S.base||{};const dl=DL(wkOf(d.i));if(!dl)for(const k in items)if(EX[k].G)recal(k,items[k],wkOf(d.i));
+  S.log.push({i:d.i,week:wkOf(d.i),day:d.day,dl,date:todayISO(),items});S.n++;S.draft=null;OPENG.clear();save();render();scrollTo(0,0);showUndo()}
 function showUndo(){const u=document.getElementById('undo');u.hidden=false;clearTimeout(showUndo.t);showUndo.t=setTimeout(()=>{u.hidden=true;UNDO=null},8000)}
 document.getElementById('undo').addEventListener('click',e=>{if(!e.target.closest('button')||!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();document.getElementById('undo').hidden=true})
 
@@ -313,7 +339,7 @@ function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
   const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'';
-  document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL} · ≈ ${estMin(d)} min</span>${esc(DAYS[d.day].t)}`}
+  document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL} · ≈ ${estMin(d)} min${DL(wkOf(S.n))?' · deload':''}</span>${esc(DAYS[d.day].t)}`}
 function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');

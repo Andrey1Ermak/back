@@ -16,7 +16,7 @@ Weekly gym program + daily posture block, 150 sessions (≈ until May 20, 2027) 
 - **Posture block:** session 1 is calibration (12 clean reps, ~4 in reserve). After every session the app recalibrates from what you logged:
   e1RM of the session → next weight along a slowing growth curve. Beat the target → weight goes up sooner; miss it → weight comes down.
   Blocks 1–8: 2×12 · 9–17: 2×10 · 18–25: 2×8.
-- **Abs every session**, starting with a small weight from day 1 (12 reps / plank 30 s); progression once per block (if every session of the last block was completed): +2 reps (+5 s plank) up to 24 / 60 s → 2nd set → add weight and restart from 12 reps (plank 30 s), repeat. Weight: crunch — plate on the chest +5 lb, air bike — plate held at the chest +5 lb, tuck crunch — DB at the chest +5 lb, hip raise — DB between the feet +5 lb, plank — plate on the back +10 lb.
+- **Abs every session** (dead bug, crunch, side plank, hip raise, plank), 1 set each, small weight from day 1: +2 reps (+5 s for planks) once per block up to 24 reps / 60 s, then +weight and back to 12 reps / 30 s. Weight: dead bug — plate over the chest, crunch — plate on the chest, side plank — plate on the hip, hip raise — DB between the feet, plank — plate on the back.
 - Sessions always go in order 1 → 6 → 1. Skipped calendar days change nothing: the next session is the next one in the rotation.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.
 
@@ -28,6 +28,10 @@ Weekly gym program + daily posture block, 150 sessions (≈ until May 20, 2027) 
 - **Rest is set per exercise:** squat 2:30, Smith presses and lat pulldown 2:00, arm isolation 1:15, posture row 1:15, face pull 1:00,
   one-arm / per-side work and light scapular raises 0:45–1:00, abs 0:30. Compounds get ±15 s per 2 reps below/above 8.
   After the last set: 0:45 if the next exercise hits a different muscle, otherwise the normal rest.
+
+- **Phases** (blocks 1–8 · 9–17 · 18–25): split rep ranges 8–12 → 6–10 → 5–8 for compounds, 10–15 → 8–12 → 6–10 for isolation. At a phase change the weight is recalculated (Epley) for the new range.
+- **Auto-deload:** 3+ "Hard" ratings in a block → next block has ~40% fewer sets, same weights, no target growth, no recalibration.
+- Squat and incline bench: 4 sets.
 
 ## Sync between devices
 
