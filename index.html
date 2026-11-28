@@ -100,7 +100,7 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 <header><div class="wrap">
 <h1>Upper Cross</h1>
 <div class="sub" id="hsub"></div>
-<div class="spine" id="spine" aria-label="Progress: 12 weeks, 6 sessions each"></div>
+<div class="spine" id="spine" aria-label="Progress: 24 weeks, 6 sessions each"></div>
 </div></header>
 <div id="nav" hidden></div>
 <main><div class="wrap" id="view"></div></main>
@@ -123,7 +123,7 @@ const EX={
  fp:{n:'Cable Face Pull',cue:'Rope at eye level. Pull to the forehead, elbows high, rotate the hands back at the end',u:'reps',w0:10,inc:2.5},
  pec:{n:'Rack Pec Stretch',cue:'Forearm on a rack upright or wall edge, elbow at or above shoulder height, turn the chest away',u:'sec',side:1},
  po:{n:'Bench Pullover Stretch',cue:'Light dumbbell, arms overhead, ribs down — let the weight pull into the lats and upper back',u:'sec'}};
-const WEEKS=12,PER=6,TOTAL=WEEKS*PER;
+const WEEKS=24,PER=6,TOTAL=WEEKS*PER;
 const VIEWS=[['today','Today']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -131,13 +131,13 @@ const todayISO=()=>iso(new Date());
 const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:NaN};
 const r05=x=>Math.max(0,Math.round(x*4)/4);
 
-/* ---------- план на 12 недель ----------
-   1–4: 2×12 RPE 6 · 5–8: 3×10 RPE 7 · 9–12: 3×8 RPE 7–8. Без разгрузок.
+/* ---------- план на 24 недели ----------
+   1–8: 2×12 RPE 6 · 9–16: 2×10 RPE 7 · 17–24: 2×8 RPE 7–8. Без разгрузок.
    Вес растёт на шаг раз в неделю, если на прошлой неделе все подходы выполнены. */
 const wkOf=i=>Math.floor(i/PER)+1;
 const DL=w=>false; /* без разгрузочных недель */
 /* обычные подходы: отдых 60 с на базовых (тяга, лендмайн), 45 с на лёгких изолирующих. Цель ≤ 30 мин. */
-const PH=w=>w<=4?{n:2,r:12,rest:60,rpe:'RPE 6'}:w<=8?{n:2,r:10,rest:60,rpe:'RPE 7'}:{n:2,r:8,rest:60,rpe:'RPE 7–8'};
+const PH=w=>w<=8?{n:2,r:12,rest:60,rpe:'RPE 6'}:w<=16?{n:2,r:10,rest:60,rpe:'RPE 7'}:{n:2,r:8,rest:60,rpe:'RPE 7–8'};
 const SHORT=new Set(['y','fp']);
 function entries(k,wk){return S.log.filter(e=>e.week===wk&&e.items[k]).map(e=>e.items[k])}
 function weekOK(k,wk){const L=entries(k,wk);return L.every(it=>it.sets.length>=it.n&&it.sets.every(s=>+num(s.v)>=it.tv))}
@@ -177,7 +177,7 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>kg</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
   return h+'</div>'}
 const OPENG=new Set();
-function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>12 weeks done</h2><div class="mut">Start a new cycle: weights carry over from week 12.</div><button data-act="restart">New cycle</button></div>`;
+function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>24 weeks done</h2><div class="mut">Start a new cycle: weights carry over from week 24.</div><button data-act="restart">New cycle</button></div>`;
   const d=draft(),w=wkOf(d.i);let h='';
   if(DL(w))h+=`<div class="note">Deload week: 1 set, same weights as last week.</div>`;
   h+=`<div class="lite"><span class="mut">${PH(w).rpe} · ≈ ${estMin(d)} min</span></div>`;
@@ -202,7 +202,7 @@ function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){const lite=new Set();
   document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?(lite.has(i)?'l':'d'):i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),p=PH(w),sch=DL(w)?`deload 1×${p.r}`:`${p.n}×${p.r}`;
-  document.getElementById('hsub').textContent=S.n>=TOTAL?'All 72 sessions done':`Week ${w} of ${WEEKS} · day ${S.n%PER+1} of ${PER} · ${sch}`}
+  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Week ${w} of ${WEEKS} · day ${S.n%PER+1} of ${PER} · ${sch}`}
 function render(){const c=cur();document.getElementById('nav').innerHTML=VIEWS.map(([k,t])=>`<a href="#${k}" class="${k===c?'on':''}">${t}</a>`).join('');document.getElementById('view').innerHTML=V[c]();spine()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
@@ -216,7 +216,7 @@ V$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ok){const [sl,j]=b.dataset.ok.split('.');const it=d.items[sl],s=it.sets[j];s.ok=!s.ok;if(s.ok)restStart(it.rest);else restStop();
     if(s.ok)afterOk(sl);else{save();render()}return}
   if(b.dataset.act==='finish')finish();
-  else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.filter(e=>e.week===12).map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
+  else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.filter(e=>e.week===24).map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
 /* ---------- таймер отдыха ---------- */
 const RT={end:0,ctx:null,nodes:[],iv:null};
 function beepAt(sec){try{if(!RT.ctx)RT.ctx=new (window.AudioContext||window.webkitAudioContext)();RT.ctx.resume();const now=RT.ctx.currentTime;RT.nodes=RT.nodes.filter(n=>{if(n.t>now+.05){try{n.os.stop()}catch(e){}return false}return true});
