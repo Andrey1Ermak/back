@@ -21,6 +21,7 @@ header{padding:calc(env(safe-area-inset-top) + 14px) 16px 0}
 .wrap{max-width:720px;margin:0 auto}
 h1{font-size:min(24px,5.2vw);font-weight:800;letter-spacing:.01em;margin:0;color:var(--navy);text-transform:uppercase;padding-bottom:8px;border-bottom:4px double var(--navy)}
 .sub{color:var(--muted);font-size:13px;margin-top:8px;letter-spacing:.02em}
+#hlast{margin-top:2px;color:var(--navy);font-weight:700}
 .spine{display:grid;grid-template-rows:repeat(3,10px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px}
 .spine i{background:var(--stripe);border:1px solid var(--line)}
 .spine i.d{background:var(--navy);border-color:var(--navy)}.spine i.c{background:var(--red);border-color:var(--red)}
@@ -98,7 +99,7 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 .tbl th{background:var(--navy);color:#fff;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 4px}
 .tbl td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
 .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:2px 0 10px}
-.days button{min-height:34px;padding:2px;font-size:10px;letter-spacing:.03em}
+.days button{min-height:34px;padding:2px;font-size:10px;letter-spacing:.02em;white-space:nowrap}
 .days button.on{background:var(--navy);color:#fff}
 .tbl tr.cur td{background:var(--stripe);font-weight:800;color:var(--navy)}
 </style>
@@ -106,7 +107,7 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 <body>
 <header><div class="wrap">
 <h1>Upper Cross</h1>
-<div class="sub" id="hsub"></div>
+<div class="sub" id="hsub"></div><div class="sub" id="hlast"></div>
 <div class="spine" id="spine" aria-label="Progress: 24 blocks of 6 sessions"></div>
 </div></header>
 <nav id="nav"></nav>
@@ -149,10 +150,10 @@ const EX={
  hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
  pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60}};
 /* дни — это порядок сессий, а не дни недели */
-const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','opd','pc']},{d:'Post.',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['sq','smp','lr']},
-  {d:'Post.',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','tpd','ohe']},{d:'Abs',t:'Abs',main:['cr','ab','tc','hr','pl']}];
+const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','opd','pc']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['sq','smp','lr']},
+  {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','tpd','ohe']},{d:'Abs',t:'Abs',main:['cr','ab','tc','hr','pl']}];
 const WEEKS=24,PER=6,TOTAL=WEEKS*PER,U='lb';
-const VIEWS=[['today','Today'],['plan','Plan']];
+const VIEWS=[['today','Today'],['log','Log'],['plan','Plan']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayISO=()=>iso(new Date());
@@ -231,7 +232,7 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
 const OPENG=new Set();
 function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>24 weeks done</h2><div class="mut">Start a new cycle: weights carry over.</div><button data-act="restart">New cycle</button></div>`;
   const d=draft(),w=wkOf(d.i);let h='';
-  h+=`<div class="days">`+DAYS.map((x,j)=>`<button data-day="${j}" class="${j===d.day?'on':''}">${j+1} · ${x.d}</button>`).join('')+'</div>';
+  h+=`<div class="days">`+DAYS.map((x,j)=>`<button data-day="${j}" class="${j===d.day?'on':''}">${j+1} ${x.d}</button>`).join('')+'</div>';
   for(const [g,title] of groupsFor(d.day)){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
     h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
   return h+`<button class="pri" data-act="finish">Finish session</button>`}
@@ -264,11 +265,19 @@ function vPlan(){const cw=Math.min(WEEKS,wkOf(S.n));
   for(let w=1;w<=WEEKS;w++){h+=`<tr class="${w===cw?'cur':''}"><td>${w}</td><td>${PH(w).n}×${PH(w).r}</td>`+ks.map(k=>`<td>${planW(k,w)??'—'}</td>`).join('')+'</tr>'}
   h+=`</table></div><div class="card"><h2>Calibration</h2><div class="mut">`+ks.map(k=>`${esc(EX[k].n)}: ${S.base[k]?'e1RM '+S.base[k].e1.toFixed(1)+' '+U+' · '+S.base[k].date:'not yet'}`).join('<br>')+`</div><button data-act="recal" style="margin-top:10px">Recalibrate posture next session</button></div>`;
   return h}
-const V={today:vToday,plan:vPlan};
+/* когда была сессия: today / yesterday / N days ago */
+function ago(dt){const a=new Date(dt+'T00:00'),b=new Date(todayISO()+'T00:00'),n=Math.round((b-a)/864e5);return n<=0?'today':n===1?'yesterday':n+' days ago'}
+function dname(e){return e.day!=null&&DAYS[e.day]?DAYS[e.day].t:'Session'}
+function vLog(){if(!S.log.length)return `<div class="card"><h2>Log</h2><div class="mut">No sessions yet.</div></div>`;
+  let h=`<div class="card"><h2>Log</h2><table class="tbl"><tr><th>#</th><th>Block</th><th>Day</th><th>Date</th></tr>`;
+  for(let j=S.log.length-1;j>=0;j--){const e=S.log[j];h+=`<tr class="${j===S.log.length-1?'cur':''}"><td>${e.i+1}</td><td>${e.week}</td><td style="text-align:left">${(e.day??0)+1} · ${esc(dname(e))}</td><td>${e.date.slice(5).replace('-','/')} · ${ago(e.date)}</td></tr>`}
+  return h+'</table></div>'}
+const V={today:vToday,log:vLog,plan:vPlan};
 function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
-  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Block ${w} of ${WEEKS} · session ${S.n+1} of ${TOTAL} · day ${d.day+1} · ${DAYS[d.day].t}`}
+  const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: day ${(L.day??0)+1} · ${dname(L)} · ${ago(L.date)}`:'First session';
+  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Block ${w}/${WEEKS} · session ${S.n+1}/${TOTAL} · now: day ${d.day+1} · ${DAYS[d.day].t}`}
 function render(){const c=cur();document.getElementById('nav').innerHTML='<div class="wrap">'+VIEWS.map(([k,t])=>`<a href="#${k}" class="${k===c?'on':''}">${t}</a>`).join('')+'</div>';document.getElementById('view').innerHTML=V[c]();spine()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
