@@ -3,7 +3,7 @@
 Daily 12-week program for upper crossed syndrome: the same exercise pool every day, 6 sessions a week,
 with sets, reps and kilograms planned and progressed automatically. Same design as **Neck & Thoracic**.
 
-- 4 exercises: chest-supported row, landmine press, incline Y-raise, face pull + pec and upper-trap stretch.
+- 4 exercises: chest-supported row, landmine press, incline Y-raise, face pull + pec stretch and bench pullover stretch.
 - Weeks 1–4: 2×12 (RPE 6) · weeks 5–8: 2×10 (RPE 7) · weeks 9–12: 2×8 (RPE 7–8). No deload weeks.
 - Straight sets: 60 s rest on row and landmine, 45 s on Y and face pull. ~13–15 min after training, ~17 min on a rest day (estimate shown on the Today screen).
 - Weight goes up one step a week if every set of the previous week was completed; otherwise it stays.

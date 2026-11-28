@@ -122,7 +122,7 @@ const EX={
  y:{n:'Incline Prone Y-Raise',cue:'Thumbs up, shoulder blades to back pockets, 2 s at the top',u:'reps',w0:1,inc:.5},
  fp:{n:'Cable Face Pull',cue:'Rope at eye level. Pull to the forehead, elbows high, rotate the hands back at the end',u:'reps',w0:10,inc:2.5},
  pec:{n:'Doorway Pec Stretch',cue:'Elbows at or above shoulder height',u:'sec'},
- trap:{n:'Upper Trap / Levator Stretch',cue:'Shoulder down, nose toward the armpit',u:'sec',side:1}};
+ po:{n:'Bench Pullover Stretch',cue:'Light dumbbell, arms overhead, ribs down — let the weight pull into the lats and upper back',u:'sec'}};
 const WEEKS=12,PER=6,TOTAL=WEEKS*PER;
 const VIEWS=[['today','Today']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -150,10 +150,10 @@ function plan(k,week){const e=EX[k],ph=PH(week),dl=DL(week);
   if(k==='roll')return{n:1,v:45,rest:10};
   if(k==='pa')return{n:1,v:15,rest:10};
   if(k==='pec')return{n:1,v:45,rest:10};
-  if(k==='trap')return{n:1,v:30,rest:0};
+  if(k==='po')return{n:1,v:45,rest:0};
   const W=weight(k,week);return{n:dl?1:ph.n,v:ph.r,w:W.w,held:W.held,rest:SHORT.has(k)?45:ph.rest}}
 /* разминка — только в выходной (после основной тренировки ты уже разогрет) */
-const SLOTS=[['w1','roll'],['w2','pa'],['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],['f1','pec'],['f2','trap']];
+const SLOTS=[['w1','roll'],['w2','pa'],['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],['f1','pec'],['f2','po']];
 const GROUPS=[['w','Warm-up'],['a','Set 1'],['b','Set 2'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
