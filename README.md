@@ -25,6 +25,10 @@ Weekly gym program + daily posture block, 24 blocks of 6 sessions (a block is 6 
   Abs: any Hard in the last block holds the step, all Easy doubles it.
 - **Two-strike rule:** one bad session never drops the weight — the target repeats. Two misses in a row → −step.
 
+- **Rest is set per exercise:** squat 2:30, Smith presses and lat pulldown 2:00, arm isolation 1:15, posture row 1:15, face pull 1:00,
+  one-arm / per-side work and light scapular raises 0:45–1:00, abs 0:30. Compounds get ±15 s per 2 reps below/above 8.
+  After the last set: 0:45 if the next exercise hits a different muscle, otherwise the normal rest.
+
 ## Sync between devices
 
 1. Go to <https://script.google.com> → **New project**, paste `apps-script.gs`.

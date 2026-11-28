@@ -236,6 +236,21 @@ function plan(k,week){const e=EX[k],ph=PH(week);
   const W=weight(k,week);return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
 /* пресс — каждый день */
 const ABS=['hr','cr','ab','tc','pl'];
+/* ---------- отдых между подходами ----------
+   База по типу упражнения (сек):
+     тяжёлая база (присед) 150 · жимы в Смите и тяга верхнего блока 120 ·
+     изоляция на руки 75 · тяги/жим для осанки 60–75 · махи и лёгкие лопаточные 45 ·
+     односторонние упражнения короче: пока работает одна сторона, другая отдыхает · пресс 30 · растяжка 10.
+   Поправка на повторы (только базовые ≥ 90 с): меньше 8 повторов — дольше, больше 8 — короче (±15 с за 2 повтора).
+   После последнего подхода — переход: 45 с, если следующее упражнение на другую мышцу; иначе обычный отдых. */
+const REST={sq:[150,'legs'],smp:[120,'delt'],inc:[120,'chest'],lpd:[120,'lats'],opd:[60,'lats'],pc:[75,'bi'],tpd:[75,'tri'],ohe:[75,'tri'],lr:[45,'delt'],
+  row:[75,'back'],lm:[45,'serr'],y:[45,'trap'],fp:[60,'rear'],cr:[30,'core'],ab:[30,'core'],tc:[30,'core'],hr:[30,'core'],pl:[30,'core'],
+  roll:[10,'mob'],pd:[10,'mob'],pec:[10,'mob'],po:[0,'mob']};
+function restFor(sl,j){const d=S.draft,it=d.items[sl],R=REST[it.k]||[60,'x'];let base=R[0];
+  if(base>=90&&it.u==='reps')base=Math.max(60,base+Math.round((8-(+num(it.tv)||8))/2)*15);
+  if(j<it.sets.length-1)return base;
+  const order=shown(d).map(([x])=>x),nx=order[order.indexOf(sl)+1];if(!nx)return 0;
+  const N=REST[d.items[nx].k]||[0,'y'];return N[1]===R[1]?base:Math.min(base,45)}
 const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','y'],['a2','row'],['a3','lm'],['a4','fp'],...ABS.map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
 const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture'],['z','Abs'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
@@ -305,9 +320,9 @@ V$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.grp){const g=b.dataset.grp;OPENG.has(g)?OPENG.delete(g):OPENG.add(g);render();return}
   if(b.dataset.go){const k=b.dataset.go;if(RUN&&RUN.k===k){RUN=null;restStop();render();return}
     const [sl,j]=k.split('.');const it=d.items[sl],s=it.sets[j];const sec=Math.max(5,Math.round(+num(s.v)||30));
-    RUN={k};const fin=()=>{const dd=S.draft;if(!dd)return;const x=dd.items[sl];if(x&&x.sets[j]){x.sets[j].ok=true}RUN=null;afterOk(sl);timerStart(it.rest,'rest')};
+    RUN={k};const fin=()=>{const dd=S.draft;if(!dd)return;const x=dd.items[sl];if(x&&x.sets[j]){x.sets[j].ok=true}RUN=null;afterOk(sl);timerStart(restFor(sl,+j),'rest')};
     if(it.side)timerStart(sec,'work',()=>timerStart(sec,'work',fin,'Side 2'),'Side 1');else timerStart(sec,'work',fin);render();return}
-  if(b.dataset.ok){const [sl,j]=b.dataset.ok.split('.');const it=d.items[sl],s=it.sets[j];s.ok=!s.ok;if(s.ok)restStart(it.rest);else restStop();
+  if(b.dataset.ok){const [sl,j]=b.dataset.ok.split('.');const it=d.items[sl],s=it.sets[j];s.ok=!s.ok;if(s.ok)restStart(restFor(sl,+j));else restStop();
     if(s.ok)afterOk(sl);else{save();render()}return}
   if(b.dataset.act==='finish')finish();
   else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
