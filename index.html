@@ -64,7 +64,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--blue);out
 .gh::after{content:"";width:8px;height:8px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
 .gh.open::after{transform:rotate(225deg);margin-top:4px}
 .card>.gh+.ex{border-top:0;margin-top:6px;padding-top:0}
-.hrow{display:flex;align-items:flex-end;gap:10px;border-bottom:4px double var(--navy);padding-bottom:8px}.hrow h1{flex:1;border:0;padding:0}
+.hrow{display:flex;align-items:flex-end;gap:10px;border-bottom:4px double var(--navy);padding-bottom:8px}.hrow h1{flex:1;border:0;padding:0}.hrow h1 .hs{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
 .sbox{display:flex;align-items:center;gap:8px;flex:none}.sbox button{min-height:32px;padding:4px 10px;font-size:11px}
 .syncp{padding:10px 0 0!important}.srow{display:flex;gap:6px;align-items:stretch}.srow input{flex:1;min-width:0;margin:0!important}.srow button{flex:none;min-height:44px;padding:4px 10px;font-size:11px}
 .nmx{flex:1;min-width:0}.hint{flex:0 1 auto;max-width:52%;text-align:right;font:700 10px/1.35 var(--font);letter-spacing:.06em;opacity:.75}.hint em{font-style:normal;color:#fff;background:rgba(255,255,255,.16);border-radius:2px;padding:1px 6px;display:inline-block}.nmx small{display:block;font:700 10px var(--font);letter-spacing:.08em;opacity:.7;margin-top:2px}
@@ -112,8 +112,8 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 </head>
 <body>
 <header><div class="wrap">
-<div class="hrow"><h1>Upper Cross</h1><div class="sbox"><span id="sync"></span><button id="syncBtn">Sync</button></div></div>
-<div class="syncp" id="syncp" hidden><div class="srow"><input id="syncUrl" placeholder="Google Apps Script URL" autocomplete="off"><button id="syncSave">Save</button><button id="syncOff">Disconnect</button></div><div class="mut" id="syncErr"></div></div><div class="sub" id="hsub"></div><div class="sub" id="hlast"></div>
+<div class="hrow"><h1 id="htitle">Upper Cross</h1><div class="sbox"><span id="sync"></span><button id="syncBtn">Sync</button></div></div>
+<div class="syncp" id="syncp" hidden><div class="srow"><input id="syncUrl" placeholder="Google Apps Script URL" autocomplete="off"><button id="syncSave">Save</button><button id="syncOff">Disconnect</button></div><div class="mut" id="syncErr"></div></div><div class="sub" id="hlast"></div>
 <div class="spine" id="spine" aria-label="Progress: 24 blocks of 6 sessions"></div>
 </div></header>
 <nav id="nav" hidden></nav>
@@ -310,7 +310,7 @@ function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
   const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'';
-  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Session ${S.n+1}/${TOTAL} · ${DAYS[d.day].t}`}
+  document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL}</span>${esc(DAYS[d.day].t)}`}
 function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
