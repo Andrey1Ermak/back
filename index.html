@@ -133,10 +133,10 @@ const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite
 const r05=x=>Math.max(0,Math.round(x*4)/4);
 
 /* ---------- план на 12 недель ----------
-   1–3: 2×12 RPE 6 · 4: разгрузка 1×12 · 5–7: 3×10 RPE 7 · 8: 1×10 · 9–11: 3×8 RPE 7–8 · 12: 1×8.
+   1–4: 2×12 RPE 6 · 5–8: 3×10 RPE 7 · 9–12: 3×8 RPE 7–8. Без разгрузок.
    Вес растёт на шаг раз в неделю, если на прошлой неделе все подходы выполнены. */
 const wkOf=i=>Math.floor(i/PER)+1;
-const DL=w=>w===4||w===8||w===12;
+const DL=w=>false; /* без разгрузочных недель */
 /* суперсеты: после 1-го упражнения пары — 15 с на переход, после 2-го — отдых 60 с. Цель ≤ 30 мин. */
 const PH=w=>w<=4?{n:2,r:12,rest:60,rpe:'RPE 6'}:w<=8?{n:3,r:10,rest:60,rpe:'RPE 7'}:{n:3,r:8,rest:60,rpe:'RPE 7–8'};
 const SWITCH=new Set(['row','y']);
@@ -180,7 +180,7 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>kg</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
   return h+'</div>'}
 const OPENG=new Set();
-function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>12 weeks done</h2><div class="mut">Start a new cycle: weights carry over from week 11.</div><button data-act="restart">New cycle</button></div>`;
+function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>12 weeks done</h2><div class="mut">Start a new cycle: weights carry over from week 12.</div><button data-act="restart">New cycle</button></div>`;
   const d=draft(),w=wkOf(d.i);let h='';
   if(DL(w))h+=`<div class="note">Deload week: 1 set, same weights as last week.</div>`;
   h+=`<div class="lite"><span class="mut">${d.lite?'E3 day: stretches only':'Full session · '+PH(w).rpe}</span><span class="mut">≈ ${estMin(d)} min</span><button data-act="lite" class="${d.lite?'on':''}">E3 day</button></div>`;
@@ -220,7 +220,7 @@ V$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(s.ok)afterOk(sl);else{save();render()}return}
   if(b.dataset.act==='lite'){d.lite=!d.lite;OPENG.clear();save();render()}
   else if(b.dataset.act==='finish')finish();
-  else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.filter(e=>e.week===11).map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
+  else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.filter(e=>e.week===12).map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
 /* ---------- таймер отдыха ---------- */
 const RT={end:0,ctx:null,nodes:[],iv:null};
 function beepAt(sec){try{if(!RT.ctx)RT.ctx=new (window.AudioContext||window.webkitAudioContext)();RT.ctx.resume();const now=RT.ctx.currentTime;RT.nodes=RT.nodes.filter(n=>{if(n.t>now+.05){try{n.os.stop()}catch(e){}return false}return true});
