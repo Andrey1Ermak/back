@@ -1,6 +1,6 @@
 # Upper Cross
 
-Weekly gym program + daily posture block, 24 weeks, 6 sessions a week. Same design as **Neck & Thoracic**. All weights in lb.
+Weekly gym program + daily posture block, 24 blocks of 6 sessions (a block is 6 completed sessions, not a calendar week — skipped days just stretch the program). Same design as **Neck & Thoracic**. All weights in lb.
 
 | Day | Main | + every day |
 |---|---|---|
@@ -14,7 +14,7 @@ Weekly gym program + daily posture block, 24 weeks, 6 sessions a week. Same desi
 - **Split: double progression.** Start = the weight you currently do cleanly for 3×8. Each session add a rep per set up to the top of the range
   (6–10 compound, 8–12 isolation). All sets at the top → +step (5 lb cable/DB, 10 lb Smith, 2.5 lb lateral raise) and back to the bottom. Two sets below the range → −step.
 - **Posture block:** session 1 is calibration (12 clean reps, ~4 in reserve); weights for 24 weeks are projected from it (Plan tab).
-  Weeks 1–8: 2×12 · 9–16: 2×10 · 17–24: 2×8.
+  Blocks 1–8: 2×12 · 9–16: 2×10 · 17–24: 2×8.
 - **Abs:** +2 reps (+5 s plank) per completed session up to 24 reps / 60 s, then +1 set.
 - Day chips on Today switch the day if you train out of order; the next session defaults to the day after the last one.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.

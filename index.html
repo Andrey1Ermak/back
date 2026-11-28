@@ -107,7 +107,7 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 <header><div class="wrap">
 <h1>Upper Cross</h1>
 <div class="sub" id="hsub"></div>
-<div class="spine" id="spine" aria-label="Progress: 24 weeks, 6 sessions each"></div>
+<div class="spine" id="spine" aria-label="Progress: 24 blocks of 6 sessions"></div>
 </div></header>
 <nav id="nav"></nav>
 <main><div class="wrap" id="view"></div></main>
@@ -220,7 +220,7 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
   const tag=[it.side?'per side':'',e.dp?`${e.lo}–${e.hi} reps · +${e.step} ${U} at ${e.hi}`:''].filter(Boolean).join(' · ');
   let note='';
   if(it.calib)note='<br><b>Calibration:</b> pick a weight for 12 clean reps with ~4 left in the tank. Log the weight and reps you actually did — the posture plan is built from this.';
-  if(it.held)note=` · <b>same ${U}: last week was missed</b>`;
+  if(it.held)note=` · <b>same ${U}: last block was missed</b>`;
   if(it.up)note=` · <b>+${e.step} ${U}: all sets hit ${e.hi} last time</b>`;
   if(it.down)note=` · <b>−${e.step} ${U}: reps fell below ${e.lo}</b>`;
   let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}${tag?`<small>${tag}</small>`:''}</span></div>`;
@@ -260,7 +260,7 @@ function vPlan(){const cw=Math.min(WEEKS,wkOf(S.n));
   h+='</table></div>';
   const ks=['row','lm','y','fp'];
   if(!ks.some(k=>S.base&&S.base[k]))return h+`<div class="card"><h2>Posture · ${U}</h2><div class="mut">Calculated after your first (calibration) session.</div></div>`;
-  h+=`<div class="card"><h2>Posture · ${U}</h2><div class="mut">Built from your calibration. If a week is missed, the weight holds until you hit it.</div><table class="tbl"><tr><th>Wk</th><th>Reps</th><th>Row</th><th>Landm.</th><th>Y</th><th>Face p.</th></tr>`;
+  h+=`<div class="card"><h2>Posture · ${U}</h2><div class="mut">Built from your calibration. A block = 6 completed sessions, not a calendar week. If a block is missed, the weight holds until you hit it.</div><table class="tbl"><tr><th>Block</th><th>Reps</th><th>Row</th><th>Landm.</th><th>Y</th><th>Face p.</th></tr>`;
   for(let w=1;w<=WEEKS;w++){h+=`<tr class="${w===cw?'cur':''}"><td>${w}</td><td>${PH(w).n}×${PH(w).r}</td>`+ks.map(k=>`<td>${planW(k,w)??'—'}</td>`).join('')+'</tr>'}
   h+=`</table></div><div class="card"><h2>Calibration</h2><div class="mut">`+ks.map(k=>`${esc(EX[k].n)}: ${S.base[k]?'e1RM '+S.base[k].e1.toFixed(1)+' '+U+' · '+S.base[k].date:'not yet'}`).join('<br>')+`</div><button data-act="recal" style="margin-top:10px">Recalibrate posture next session</button></div>`;
   return h}
@@ -268,7 +268,7 @@ const V={today:vToday,plan:vPlan};
 function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
-  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Week ${w} of ${WEEKS} · ${DAYS[d.day].d} · ${DAYS[d.day].t}`}
+  document.getElementById('hsub').textContent=S.n>=TOTAL?`All ${TOTAL} sessions done`:`Block ${w} of ${WEEKS} · session ${S.n+1} of ${TOTAL} · ${DAYS[d.day].d} · ${DAYS[d.day].t}`}
 function render(){const c=cur();document.getElementById('nav').innerHTML='<div class="wrap">'+VIEWS.map(([k,t])=>`<a href="#${k}" class="${k===c?'on':''}">${t}</a>`).join('')+'</div>';document.getElementById('view').innerHTML=V[c]();spine()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
