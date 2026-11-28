@@ -4,7 +4,7 @@ Daily 12-week program for upper crossed syndrome: the same exercise pool every d
 with sets, reps and kilograms planned and progressed automatically. Same design as **Neck & Thoracic**.
 
 - Weeks 1–4: 2×12 (RPE 6) · weeks 5–8: 3×10 (RPE 7) · weeks 9–12: 3×8 (RPE 7–8). No deload weeks.
-- Pairs are supersets (row + landmine, Y + T): 15 s to switch, 60 s rest. Every session fits in ≤ 30 min; the estimate is shown on the Today screen.
+- Straight sets: 60 s rest on row and landmine, 45 s on Y, T and face pull. Every session fits in ≤ 30 min; the estimate is shown on the Today screen.
 - Weight goes up one step a week if every set of the previous week was completed; otherwise it stays.
 - Enter your real weights in the first session — progression continues from what you log.
 - **E3 day** button (neck work stays in E3): stretches only, on days you do the E3 program.

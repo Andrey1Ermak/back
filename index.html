@@ -137,9 +137,9 @@ const r05=x=>Math.max(0,Math.round(x*4)/4);
    Вес растёт на шаг раз в неделю, если на прошлой неделе все подходы выполнены. */
 const wkOf=i=>Math.floor(i/PER)+1;
 const DL=w=>false; /* без разгрузочных недель */
-/* суперсеты: после 1-го упражнения пары — 15 с на переход, после 2-го — отдых 60 с. Цель ≤ 30 мин. */
+/* обычные подходы: отдых 60 с на базовых (тяга, лендмайн), 45 с на лёгких изолирующих. Цель ≤ 30 мин. */
 const PH=w=>w<=4?{n:2,r:12,rest:60,rpe:'RPE 6'}:w<=8?{n:3,r:10,rest:60,rpe:'RPE 7'}:{n:3,r:8,rest:60,rpe:'RPE 7–8'};
-const SWITCH=new Set(['row','y']);
+const SHORT=new Set(['y','t','fp']);
 function entries(k,wk){return S.log.filter(e=>e.week===wk&&e.items[k]).map(e=>e.items[k])}
 function weekOK(k,wk){const L=entries(k,wk);return L.every(it=>it.sets.length>=it.n&&it.sets.every(s=>+num(s.v)>=it.tv))}
 function lastW(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it){const ws=it.sets.map(s=>num(s.w)).filter(isFinite);return{w:ws.length?Math.max(...ws):NaN,week:S.log[j].week}}}return null}
@@ -152,11 +152,10 @@ function plan(k,week){const e=EX[k],ph=PH(week),dl=DL(week);
   if(k==='pa')return{n:1,v:15,rest:10};
   if(k==='pec')return{n:1,v:45,rest:10};
   if(k==='trap')return{n:1,v:30,rest:0};
-  const W=weight(k,week);return{n:dl?1:ph.n,v:ph.r,w:W.w,held:W.held,rest:SWITCH.has(k)?15:k==='fp'?45:ph.rest}}
+  const W=weight(k,week);return{n:dl?1:ph.n,v:ph.r,w:W.w,held:W.held,rest:SHORT.has(k)?45:ph.rest}}
 const SLOTS=[['w1','roll'],['w2','pa'],['a1','row'],['a2','lm'],['b1','y'],['b2','t'],['c1','fp'],['f1','pec'],['f2','trap']];
 const LITE=new Set(['f1','f2']);
-const GROUPS=[['w','Warm-up'],['a','Superset 1'],['b','Superset 2'],['c','Set 3'],['f','Cool-down']];
-const SS=new Set(['a','b']);
+const GROUPS=[['w','Warm-up'],['a','Set 1'],['b','Set 2'],['c','Set 3'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
 
@@ -185,7 +184,7 @@ function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>12 weeks done</h2>
   if(DL(w))h+=`<div class="note">Deload week: 1 set, same weights as last week.</div>`;
   h+=`<div class="lite"><span class="mut">${d.lite?'E3 day: stretches only':'Full session · '+PH(w).rpe}</span><span class="mut">≈ ${estMin(d)} min</span><button data-act="lite" class="${d.lite?'on':''}">E3 day</button></div>`;
   for(const [g,title] of GROUPS){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
-    h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?(SS.has(g)&&!d.lite?'<div class="mut">Alternate: set 1 → set 1, set 2 → set 2. 15 s to switch, rest 60 s after the second exercise.</div>':'')+sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
+    h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
   return h+`<button class="pri" data-act="finish">Finish session</button>`}
 let RUN=null;
 function afterOk(sl){const d=S.draft,g=sl[0],vis=shown(d),gs=GROUPS.map(x=>x[0]).filter(x=>vis.some(([s])=>s[0]===x)),done=gg=>vis.filter(([x])=>x[0]===gg).every(([x])=>d.items[x].sets.every(z=>z.ok));
@@ -226,7 +225,7 @@ const RT={end:0,ctx:null,nodes:[],iv:null};
 function beepAt(sec){try{if(!RT.ctx)RT.ctx=new (window.AudioContext||window.webkitAudioContext)();RT.ctx.resume();const now=RT.ctx.currentTime;RT.nodes=RT.nodes.filter(n=>{if(n.t>now+.05){try{n.os.stop()}catch(e){}return false}return true});
   const t0=RT.ctx.currentTime+sec;[0,.3,.6].forEach((o,k)=>{const os=RT.ctx.createOscillator(),g=RT.ctx.createGain();os.frequency.value=k===2?1320:880;os.type='sine';
     g.gain.setValueAtTime(0,t0+o);g.gain.linearRampToValueAtTime(.6,t0+o+.02);g.gain.linearRampToValueAtTime(0,t0+o+.22);os.connect(g).connect(RT.ctx.destination);os.start(t0+o);os.stop(t0+o+.25);RT.nodes.push({os,t:t0+o})})}catch(e){}}
-function timerStart(sec,mode,cb,label){if(mode==='rest'&&sec<=0){restStop();return}if(mode==='rest'&&!label&&sec<=15)label='Switch';RT.end=Date.now()+sec*1000;RT.mode=mode;RT.cb=cb||null;beepAt(sec);const el=document.getElementById('rest');el.hidden=false;el.classList.remove('done');el.classList.toggle('work',mode==='work');
+function timerStart(sec,mode,cb,label){if(mode==='rest'&&sec<=0){restStop();return}RT.end=Date.now()+sec*1000;RT.mode=mode;RT.cb=cb||null;beepAt(sec);const el=document.getElementById('rest');el.hidden=false;el.classList.remove('done');el.classList.toggle('work',mode==='work');
   document.getElementById('rmd').textContent=label||(mode==='work'?'Set':'Rest');RT.label=label;clearInterval(RT.iv);RT.iv=setInterval(restTick,200);restTick()}
 function restStart(sec){timerStart(sec,'rest')}
 function restTick(){const el=document.getElementById('rest'),left=Math.ceil((RT.end-Date.now())/1000);
