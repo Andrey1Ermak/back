@@ -144,11 +144,11 @@ const EX={
  inc:{n:'Smith Machine Incline Bench',cue:'Shoulder blades pinned back and down, bar to upper chest',u:'reps',dp:1,w0:110,lo:6,hi:10,step:10,t0:[8,8,8],rest:90,was:'120 × 8,7,4'},
  tpd:{n:'Rope Tricep Pushdown',cue:'Elbows pinned, split the rope at the bottom',u:'reps',dp:1,w0:40,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'40 × 8,8,8'},
  ohe:{n:'Rope Overhead Tricep Extension',cue:'Elbows forward, deep stretch behind the head',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
- cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
- ab:{n:'Air Bike',cue:'Slow, elbow to opposite knee, lower back down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
- tc:{n:'Tuck Crunch',cue:'Knees and chest meet in the middle',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
- hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24},
- pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60}};
+ cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate on the chest'},
+ ab:{n:'Air Bike',cue:'Slow, elbow to opposite knee, lower back down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:2.5,how:'ankle weights, per leg'},
+ tc:{n:'Tuck Crunch',cue:'Knees and chest meet in the middle',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'dumbbell held at the chest'},
+ hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'dumbbell between the feet'},
+ pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on the upper back'}};
 /* дни — это порядок сессий, а не дни недели */
 const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','opd','pc']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['sq','smp','lr']},
   {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','tpd','ohe']},{d:'Post',t:'Posture',main:[]}];
@@ -194,19 +194,23 @@ function dpTarget(k){const e=EX[k],L=lastItem(k);if(!L)return{w:e.w0,reps:e.t0.s
   if(r.filter(x=>x<e.lo).length>=2)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(e.lo),down:1};
   return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(e.hi,Math.max(e.lo,(r[j]??r[r.length-1])+1)))}}
 /* пресс: +inc за выполненную сессию до потолка, на потолке +1 подход (до 3) */
-/* пресс каждый день: цель растёт раз в блок (6 сессий), если все сессии прошлого блока выполнены;
-   +2 повтора (+5 с планка) до потолка, на потолке +1 подход (максимум 2) */
-function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r0};
-  if(week==null||L.week>=week)return{n:L.n,v:L.tv};
+/* пресс каждый день, цель растёт раз в блок (6 сессий), если все сессии прошлого блока выполнены:
+   1) +2 повтора (+5 с планка) до потолка 24 / 60 с;  2) второй подход;
+   3) 2 подхода на потолке → +вес (блин/гантель/утяжелители) и повторы снова с 12 (планка с 30 с), дальше по кругу */
+function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r0,w:0};
+  const w1=num(L.sets[0]&&L.sets[0].w),lw=isFinite(w1)?w1:(L.tw||0);
+  if(week==null||L.week>=week)return{n:L.n,v:L.tv,w:lw};
   const prev=S.log.filter(x=>x.week===L.week&&x.items[k]).map(x=>x.items[k]);
-  const ok=prev.every(it=>it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv));if(!ok)return{n:L.n,v:L.tv};
-  if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc)};return{n:Math.min(2,L.n+1),v:e.cap}}
+  const ok=prev.every(it=>it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv));if(!ok)return{n:L.n,v:L.tv,w:lw};
+  if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc),w:lw};
+  if(L.n<2)return{n:2,v:e.cap,w:lw};
+  return{n:2,v:e.r1,w:lw+e.wstep,up:1}}
 function plan(k,week){const e=EX[k],ph=PH(week);
   if(k==='roll')return{n:1,v:45,rest:10};
   if(k==='pd')return{n:1,v:10,rest:10};
   if(k==='pec')return{n:1,v:30,rest:10};
   if(k==='po')return{n:1,v:45,rest:0};
-  if(e.ar){const t=arTarget(k,week);return{n:t.n,v:t.v,rest:15}}
+  if(e.ar){const t=arTarget(k,week);return{n:t.n,v:t.v,w:t.w,up:t.up,rest:15}}
   const W=weight(k,week);return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
 /* пресс — каждый день */
 const ABS=['cr','ab','tc','hr','pl'];
@@ -225,16 +229,16 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 function buildItem(k,i){const e=EX[k];
   if(e.dp){const t=dpTarget(k);return{k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up,down:!!t.down,rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
   const p=plan(k,wkOf(i));
-  return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
+  return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,up:!!p.up,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
 function newDraft(day){const i=S.n;const d={i,day,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
 function draft(){const d=S.draft;if(!d||d.i!==S.n||!d.items||d.day!==dayOf(S.n)||slotsFor(d.day).some(([s,k])=>!d.items[s]||d.items[s].k!==k))S.draft=newDraft(dayOf(S.n));return S.draft}
 const shown=d=>slotsFor(d.day);
 
-function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
+function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(e.ar&&it.tw>0);
   const tag=it.side?'per side':'';
   let note='';
   if(it.calib)note='<b>Calibration: 12 clean reps, ~4 in reserve</b>';
-  if(it.up)note=`<b>+${e.step} ${U}</b>`;
+  if(it.up)note=e.ar?`<b>+${e.wstep} ${U} · ${e.how}</b>`:`<b>+${e.step} ${U}</b>`;
   if(it.down)note=`<b>−${e.step} ${U}</b>`;
   let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}${tag?`<small>${tag}</small>`:''}</span></div>`;
   if(note)h+=`<div class="cue">${note}</div>`;
