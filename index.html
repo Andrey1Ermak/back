@@ -116,12 +116,12 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
    дальше прогрессия считается от того, что реально записано. */
 const EX={
  roll:{n:'Foam Roller Extension',cue:'3–4 levels between the shoulder blades',u:'sec'},
- pa:{n:'Band Pull-Apart',cue:'Arms straight, shoulders down — no shrug',u:'reps',bw:1},
+ pd:{n:'Band Pass-Through',cue:'Wide grip, arms straight, over the head and back. Narrow the grip as it gets easy',u:'reps',bw:1},
  row:{n:'Chest-Supported DB Row',cue:'Bench 30–45°. Shoulder blades down and back first, then pull',u:'reps',w0:12,inc:1},
  lm:{n:'Single-Arm Landmine Press',cue:'At the top reach through — let the shoulder blade glide forward',u:'reps',side:1,w0:5,inc:2.5},
  y:{n:'Incline Prone Y-Raise',cue:'Thumbs up, shoulder blades to back pockets, 2 s at the top',u:'reps',w0:1,inc:.5},
  fp:{n:'Cable Face Pull',cue:'Rope at eye level. Pull to the forehead, elbows high, rotate the hands back at the end',u:'reps',w0:10,inc:2.5},
- pec:{n:'Doorway Pec Stretch',cue:'Elbows at or above shoulder height',u:'sec'},
+ pec:{n:'Rack Pec Stretch',cue:'Forearm on a rack upright or wall edge, elbow at or above shoulder height, turn the chest away',u:'sec',side:1},
  po:{n:'Bench Pullover Stretch',cue:'Light dumbbell, arms overhead, ribs down — let the weight pull into the lats and upper back',u:'sec'}};
 const WEEKS=12,PER=6,TOTAL=WEEKS*PER;
 const VIEWS=[['today','Today']];
@@ -148,12 +148,12 @@ function weight(k,week){const e=EX[k],L=lastW(k);if(!L||!isFinite(L.w))return{w:
   return weekOK(k,judge)?{w:r05(L.w+e.inc)}:{w:L.w,held:1}}
 function plan(k,week){const e=EX[k],ph=PH(week),dl=DL(week);
   if(k==='roll')return{n:1,v:45,rest:10};
-  if(k==='pa')return{n:1,v:15,rest:10};
-  if(k==='pec')return{n:1,v:45,rest:10};
+  if(k==='pd')return{n:1,v:10,rest:10};
+  if(k==='pec')return{n:1,v:30,rest:10};
   if(k==='po')return{n:1,v:45,rest:0};
   const W=weight(k,week);return{n:dl?1:ph.n,v:ph.r,w:W.w,held:W.held,rest:SHORT.has(k)?45:ph.rest}}
 /* разминка — только в выходной (после основной тренировки ты уже разогрет) */
-const SLOTS=[['w1','roll'],['w2','pa'],['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],['f1','pec'],['f2','po']];
+const SLOTS=[['w1','roll'],['w2','pd'],['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],['f1','pec'],['f2','po']];
 const GROUPS=[['w','Warm-up'],['a','Set 1'],['b','Set 2'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
