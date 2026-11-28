@@ -255,7 +255,9 @@ function restFor(sl,j){const d=S.draft,it=d.items[sl],R=REST[it.k]||[60,'x'];let
 const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','y'],['a2','row'],['a3','lm'],['a4','fp'],...ABS.map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
 const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture'],['z','Abs'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
-function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
+/* оценка времени сессии: повтор ≈ 3 с (обе стороны для односторонних), отдых — как у таймера, +20 с на подготовку к упражнению */
+function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;
+  for(let j=0;j<it.sets.length;j++)t+=work+restFor(s,j);t+=20}return Math.round(t/60)}
 
 const DEF=()=>({v:3,ts:0,n:0,log:[],draft:null,base:{}});
 function migrate(o){if(!o||typeof o!=='object'||o.v!==3)return DEF();return Object.assign(DEF(),o)}
@@ -311,7 +313,7 @@ function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
   const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'';
-  document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL}</span>${esc(DAYS[d.day].t)}`}
+  document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL} · ≈ ${estMin(d)} min</span>${esc(DAYS[d.day].t)}`}
 function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
