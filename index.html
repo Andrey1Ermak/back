@@ -64,7 +64,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--blue);out
 .gh::after{content:"";width:8px;height:8px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
 .gh.open::after{transform:rotate(225deg);margin-top:4px}
 .card>.gh+.ex{border-top:0;margin-top:6px;padding-top:0}
-.nmx{flex:1;min-width:0}.nmx small em{font-style:normal;opacity:1;color:#fff;background:rgba(255,255,255,.16);border-radius:2px;padding:1px 6px}.nmx small{display:block;font:700 10px var(--font);letter-spacing:.08em;opacity:.7;margin-top:2px}
+.nmx{flex:1;min-width:0}.hint{flex:0 1 auto;max-width:52%;text-align:right;font:700 10px/1.35 var(--font);letter-spacing:.06em;opacity:.75}.hint em{font-style:normal;color:#fff;background:rgba(255,255,255,.16);border-radius:2px;padding:1px 6px;display:inline-block}.nmx small{display:block;font:700 10px var(--font);letter-spacing:.08em;opacity:.7;margin-top:2px}
 .vl{display:flex;gap:6px;flex:none}
 .vl a{display:grid;place-items:center;min-width:36px;height:30px;padding:0 8px;border:1px solid rgba(255,255,255,.55);border-radius:2px;color:#fff;text-decoration:none;font:700 11px var(--font);letter-spacing:.06em;text-transform:uppercase}
 .vl a:active{background:rgba(255,255,255,.15)}
@@ -237,11 +237,11 @@ const shown=d=>slotsFor(d.day);
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(e.ar&&it.tw>0);
   const tag=it.side?'per side':'';
   let note='';
-  if(it.calib)note='Calibration: 12 clean reps, ~4 in reserve';
+  if(it.calib)note='Calibration · RIR 4';
   if(it.up)note=e.ar?`+${e.wstep} ${U} · ${e.how}`:`+${e.step} ${U}`;
   if(it.down)note=`−${e.step} ${U}`;
   const sub=[tag?esc(tag):'',note?`<em>${esc(note)}</em>`:''].filter(Boolean).join(' · ');
-  let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}${sub?`<small>${sub}</small>`:''}</span></div>`;
+  let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}</span>${sub?`<span class="hint">${sub}</span>`:''}</div>`;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>${U}</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
   return h+'</div>'}
 const OPENG=new Set();
