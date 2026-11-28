@@ -67,7 +67,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--blue);out
 .hrow{display:flex;align-items:flex-end;gap:10px;border-bottom:4px double var(--navy);padding-bottom:8px}.hrow h1{flex:1;border:0;padding:0}.hrow h1 .hs{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
 .sbox{display:flex;align-items:center;gap:8px;flex:none}.sbox button{min-height:32px;padding:4px 10px;font-size:11px}
 .syncp{padding:10px 0 0!important}.srow{display:flex;gap:6px;align-items:stretch}.srow input{flex:1;min-width:0;margin:0!important}.srow button{flex:none;min-height:44px;padding:4px 10px;font-size:11px}
-.nmx{flex:1;min-width:0}.hint{flex:0 1 auto;max-width:52%;text-align:right;font:700 10px/1.35 var(--font);letter-spacing:.06em;opacity:.75}.hint em{font-style:normal;color:#fff;background:rgba(255,255,255,.16);border-radius:2px;padding:1px 6px;display:inline-block}.nmx small{display:block;font:700 10px var(--font);letter-spacing:.08em;opacity:.7;margin-top:2px}
+.nmx{flex:1;min-width:0}.hint{flex:none;display:flex;gap:4px;white-space:nowrap;font:700 10px/1.35 var(--font);letter-spacing:.06em}.hint em{font-style:normal;color:#fff;background:rgba(255,255,255,.16);border-radius:2px;padding:2px 6px}.nmx small{display:block;font:700 10px var(--font);letter-spacing:.08em;opacity:.7;margin-top:2px}
 .vl{display:flex;gap:6px;flex:none}
 .vl a{display:grid;place-items:center;min-width:36px;height:30px;padding:0 8px;border:1px solid rgba(255,255,255,.55);border-radius:2px;color:#fff;text-decoration:none;font:700 11px var(--font);letter-spacing:.06em;text-transform:uppercase}
 .vl a:active{background:rgba(255,255,255,.15)}
@@ -150,11 +150,11 @@ const EX={
  inc:{n:'Smith Machine Incline Bench',cue:'Shoulder blades pinned back and down, bar to upper chest',u:'reps',dp:1,w0:110,lo:6,hi:10,step:10,t0:[8,8,8,8],rest:90,was:'120 × 8,7,4'},
  tpd:{iso:1,n:'Rope Tricep Pushdown',cue:'Elbows pinned, split the rope at the bottom',u:'reps',dp:1,w0:40,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'40 × 8,8,8'},
  ohe:{iso:1,n:'Rope Overhead Tricep Extension',cue:'Elbows forward, deep stretch behind the head',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
- cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate on the chest'},
- db:{n:'Dead Bug',cue:'Lower back pressed down, opposite arm and leg, slow',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate held over the chest, arms straight'},
- sp:{n:'Side Plank',cue:'Hips high, straight line',u:'sec',side:1,ar:1,bw:1,r0:30,inc:5,cap:60,r1:30,wstep:5,how:'plate on the top hip'},
- hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'dumbbell between the feet'},
- pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on the upper back'}};
+ cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate on chest'},
+ db:{n:'Dead Bug',cue:'Lower back pressed down, opposite arm and leg, slow',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate, arms up'},
+ sp:{n:'Side Plank',cue:'Hips high, straight line',u:'sec',side:1,ar:1,bw:1,r0:30,inc:5,cap:60,r1:30,wstep:5,how:'plate on hip'},
+ hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'DB between feet'},
+ pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on back'}};
 /* дни — это порядок сессий, а не дни недели.
    Порядок упражнений: одна мышца не идёт два раза подряд, где это возможно;
    тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
@@ -299,14 +299,14 @@ function draft(){const d=S.draft;if(!d||d.i!==S.n||!d.items||d.day!==dayOf(S.n)|
 const shown=d=>slotsFor(d.day);
 
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(e.ar&&it.tw>0);
-  const tag=it.side?'per side':'';
+  const tag=it.side?'L/R':'';
   let note='';
   if(it.up)note=e.ar?e.how:`+${e.step} ${U}`;
   if(it.down)note=`−${e.step} ${U}`;
   if(it.hold)note='Repeat';
   if(it.dl)note='Deload';
-  if(it.phase)note=`New phase · ${it.rng[0]}–${it.rng[1]} reps`;
-  const sub=[tag?esc(tag):'',note?`<em>${esc(note)}</em>`:''].filter(Boolean).join(' · ');
+  if(it.phase)note=`New ${it.rng[0]}–${it.rng[1]}`;
+  const sub=[tag,note].filter(Boolean).map(x=>`<em>${esc(x)}</em>`).join('');
   let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}</span>${sub?`<span class="hint">${sub}</span>`:''}</div>`;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>${U}</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
   if(e.dp||e.G||e.ar)h+=`<div class="eff">`+Object.entries(EFF).map(([c,t])=>`<button data-eff="${slot}.${c}" class="${(it.eff||'')===c?'on':''}">${t}</button>`).join('')+'</div>';
