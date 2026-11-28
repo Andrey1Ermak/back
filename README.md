@@ -4,12 +4,12 @@ Weekly gym program + daily posture block, 24 blocks of 6 sessions (a block is 6 
 
 | Day | Main | + every day |
 |---|---|---|
-| Mon | Wide-grip lat pulldown · one-arm lat pulldown · preacher curl | warm-up, posture block, stretches |
-| Tue | — | same |
-| Wed | Smith squat · Smith shoulder press · cable lateral raise | same |
-| Thu | — | same |
-| Fri | Smith incline bench · rope pushdown · rope overhead extension | same |
-| Sat | Crunch · air bike · tuck crunch · hip raise · plank | same |
+| 1 · Back | Wide-grip lat pulldown · one-arm lat pulldown · preacher curl | warm-up, posture block, stretches |
+| 2 · Posture | — | same |
+| 3 · Legs | Smith squat · Smith shoulder press · cable lateral raise | same |
+| 4 · Posture | — | same |
+| 5 · Chest | Smith incline bench · rope pushdown · rope overhead extension | same |
+| 6 · Abs | Crunch · air bike · tuck crunch · hip raise · plank | same |
 
 - **Split: double progression.** Start = the weight you currently do cleanly for 3×8. Each session add a rep per set up to the top of the range
   (6–10 compound, 8–12 isolation). All sets at the top → +step (5 lb cable/DB, 10 lb Smith, 2.5 lb lateral raise) and back to the bottom. Two sets below the range → −step.
