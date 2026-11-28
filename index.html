@@ -149,9 +149,11 @@ const EX={
  tc:{n:'Tuck Crunch',cue:'Knees and chest meet in the middle',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'dumbbell held at the chest'},
  hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'dumbbell between the feet'},
  pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on the upper back'}};
-/* дни — это порядок сессий, а не дни недели */
-const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','opd','pc']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['sq','smp','lr']},
-  {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','tpd','ohe']},{d:'Post',t:'Posture',main:[]}];
+/* дни — это порядок сессий, а не дни недели.
+   Порядок упражнений: одна мышца не идёт два раза подряд, где это возможно;
+   тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
+const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','pc','opd']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['smp','sq','lr']},
+  {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','ohe','tpd']},{d:'Post',t:'Posture',main:[]}];
 const WEEKS=24,PER=6,TOTAL=WEEKS*PER,U='lb';
 /* круг начинается с дня 5 (грудь + трицепс), дальше по порядку: 5 → 6 → 1 → 2 → 3 → 4 → 5 … */
 const START=4,dayOf=n=>(n+START)%PER;
@@ -213,8 +215,8 @@ function plan(k,week){const e=EX[k],ph=PH(week);
   if(e.ar){const t=arTarget(k,week);return{n:t.n,v:t.v,w:t.w,up:t.up,rest:15}}
   const W=weight(k,week);return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
 /* пресс — каждый день */
-const ABS=['cr','ab','tc','hr','pl'];
-const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','row'],['a2','lm'],['a3','y'],['a4','fp'],...ABS.map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
+const ABS=['hr','cr','ab','tc','pl'];
+const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','y'],['a2','row'],['a3','lm'],['a4','fp'],...ABS.map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
 const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture'],['z','Abs'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
