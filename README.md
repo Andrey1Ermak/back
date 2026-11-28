@@ -5,10 +5,10 @@ with sets, reps and kilograms planned and progressed automatically. Same design 
 
 - 4 exercises: chest-supported row, landmine press, incline Y-raise, face pull + rack pec stretch and bench pullover stretch.
 - Weeks 1–4: 2×12 (RPE 6) · weeks 5–8: 2×10 (RPE 7) · weeks 9–12: 2×8 (RPE 7–8). No deload weeks.
-- Straight sets: 60 s rest on row and landmine, 45 s on Y and face pull. ~13–15 min after training, ~17 min on a rest day (estimate shown on the Today screen).
+- Straight sets: 60 s rest on row and landmine, 45 s on Y and face pull. ~17–20 min (estimate shown on the Today screen).
 - Weight goes up one step a week if every set of the previous week was completed; otherwise it stays.
 - Enter your real weights in the first session — progression continues from what you log.
-- **Rest day** button adds the warm-up (foam roller + band pass-through); after a main gym session it is skipped.
+- Every session is the full routine: warm-up (foam roller + band pass-through), 4 exercises, stretches.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.
 
 ## Sync between devices
