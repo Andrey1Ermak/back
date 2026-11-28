@@ -120,7 +120,6 @@ const EX={
  row:{n:'Chest-Supported DB Row',cue:'Bench 30–45°. Shoulder blades down and back first, then pull',u:'reps',w0:12,inc:1},
  lm:{n:'Single-Arm Landmine Press',cue:'At the top reach through — let the shoulder blade glide forward',u:'reps',side:1,w0:5,inc:2.5},
  y:{n:'Incline Prone Y-Raise',cue:'Thumbs up, shoulder blades to back pockets, 2 s at the top',u:'reps',w0:1,inc:.5},
- t:{n:'Incline Prone T-Raise',cue:'Squeeze shoulder blades together, 2 s at the top',u:'reps',w0:2,inc:.5},
  fp:{n:'Cable Face Pull',cue:'Rope at eye level. Pull to the forehead, elbows high, rotate the hands back at the end',u:'reps',w0:10,inc:2.5},
  pec:{n:'Doorway Pec Stretch',cue:'Elbows at or above shoulder height',u:'sec'},
  trap:{n:'Upper Trap / Levator Stretch',cue:'Shoulder down, nose toward the armpit',u:'sec',side:1}};
@@ -138,8 +137,8 @@ const r05=x=>Math.max(0,Math.round(x*4)/4);
 const wkOf=i=>Math.floor(i/PER)+1;
 const DL=w=>false; /* без разгрузочных недель */
 /* обычные подходы: отдых 60 с на базовых (тяга, лендмайн), 45 с на лёгких изолирующих. Цель ≤ 30 мин. */
-const PH=w=>w<=4?{n:2,r:12,rest:60,rpe:'RPE 6'}:w<=8?{n:3,r:10,rest:60,rpe:'RPE 7'}:{n:3,r:8,rest:60,rpe:'RPE 7–8'};
-const SHORT=new Set(['y','t','fp']);
+const PH=w=>w<=4?{n:2,r:12,rest:60,rpe:'RPE 6'}:w<=8?{n:2,r:10,rest:60,rpe:'RPE 7'}:{n:2,r:8,rest:60,rpe:'RPE 7–8'};
+const SHORT=new Set(['y','fp']);
 function entries(k,wk){return S.log.filter(e=>e.week===wk&&e.items[k]).map(e=>e.items[k])}
 function weekOK(k,wk){const L=entries(k,wk);return L.every(it=>it.sets.length>=it.n&&it.sets.every(s=>+num(s.v)>=it.tv))}
 function lastW(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it){const ws=it.sets.map(s=>num(s.w)).filter(isFinite);return{w:ws.length?Math.max(...ws):NaN,week:S.log[j].week}}}return null}
@@ -153,9 +152,9 @@ function plan(k,week){const e=EX[k],ph=PH(week),dl=DL(week);
   if(k==='pec')return{n:1,v:45,rest:10};
   if(k==='trap')return{n:1,v:30,rest:0};
   const W=weight(k,week);return{n:dl?1:ph.n,v:ph.r,w:W.w,held:W.held,rest:SHORT.has(k)?45:ph.rest}}
-const SLOTS=[['w1','roll'],['w2','pa'],['a1','row'],['a2','lm'],['b1','y'],['b2','t'],['c1','fp'],['f1','pec'],['f2','trap']];
-const LITE=new Set(['f1','f2']);
-const GROUPS=[['w','Warm-up'],['a','Set 1'],['b','Set 2'],['c','Set 3'],['f','Cool-down']];
+/* разминка — только в выходной (после основной тренировки ты уже разогрет) */
+const SLOTS=[['w1','roll'],['w2','pa'],['a1','row'],['a2','lm'],['b1','y'],['b2','fp'],['f1','pec'],['f2','trap']];
+const GROUPS=[['w','Warm-up'],['a','Set 1'],['b','Set 2'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 function estMin(d){let t=0;for(const [s] of shown(d)){const it=d.items[s],m=it.side?2:1;const work=it.u==='sec'?(+num(it.tv)||30)*m:(+num(it.tv)||10)*3*m;t+=it.n*(work+it.rest)+30}return Math.round(t/60)}
 
@@ -168,9 +167,9 @@ function toast(t){const el=document.getElementById('toast');el.textContent=t;el.
 
 function buildItem(k,i){const p=plan(k,wkOf(i)),e=EX[k];
   return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,hold:p.hold||0,held:!!p.held,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?String(p.w):''}))}}
-function newDraft(){const i=S.n;const d={i,lite:false,items:{}};for(const [s,k] of SLOTS)d.items[s]=buildItem(k,i);return d}
+function newDraft(){const i=S.n;const d={i,warm:false,items:{}};for(const [s,k] of SLOTS)d.items[s]=buildItem(k,i);return d}
 function draft(){if(!S.draft||S.draft.i!==S.n||!S.draft.items||SLOTS.some(([s,k])=>!S.draft.items[s]||S.draft.items[s].k!==k))S.draft=newDraft();return S.draft}
-const shown=d=>SLOTS.filter(([s])=>!d.lite||LITE.has(s));
+const shown=d=>SLOTS.filter(([s])=>d.warm||s[0]!=='w');
 
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=!sec&&!e.bw;
   const tag=it.side?'per side':it.hold?`hold ${it.hold} s each rep`:'';
@@ -182,7 +181,7 @@ const OPENG=new Set();
 function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>12 weeks done</h2><div class="mut">Start a new cycle: weights carry over from week 12.</div><button data-act="restart">New cycle</button></div>`;
   const d=draft(),w=wkOf(d.i);let h='';
   if(DL(w))h+=`<div class="note">Deload week: 1 set, same weights as last week.</div>`;
-  h+=`<div class="lite"><span class="mut">${d.lite?'E3 day: stretches only':'Full session · '+PH(w).rpe}</span><span class="mut">≈ ${estMin(d)} min</span><button data-act="lite" class="${d.lite?'on':''}">E3 day</button></div>`;
+  h+=`<div class="lite"><span class="mut">${d.warm?'Rest day · with warm-up':'After training · no warm-up'} · ${PH(w).rpe} · ≈ ${estMin(d)} min</span><button data-act="warm" class="${d.warm?'on':''}">Rest day</button></div>`;
   for(const [g,title] of GROUPS){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
     h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
   return h+`<button class="pri" data-act="finish">Finish session</button>`}
@@ -195,13 +194,13 @@ let UNDO=null;
 function finish(){UNDO=JSON.stringify(S);const d=S.draft;const items={};
   for(const [k] of shown(d)){const it=d.items[k];const anyOk=it.sets.some(s=>s.ok);
     items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
-  S.log.push({i:d.i,week:wkOf(d.i),lite:d.lite,date:todayISO(),items});S.n++;S.draft=null;OPENG.clear();save();render();scrollTo(0,0);showUndo()}
+  S.log.push({i:d.i,week:wkOf(d.i),warm:d.warm,date:todayISO(),items});S.n++;S.draft=null;OPENG.clear();save();render();scrollTo(0,0);showUndo()}
 function showUndo(){const u=document.getElementById('undo');u.hidden=false;clearTimeout(showUndo.t);showUndo.t=setTimeout(()=>{u.hidden=true;UNDO=null},8000)}
 document.getElementById('undo').addEventListener('click',e=>{if(!e.target.closest('button')||!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();document.getElementById('undo').hidden=true})
 
 const V={today:vToday};
 function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
-function spine(){const lite=new Set(S.log.filter(e=>e.lite).map(e=>e.i));
+function spine(){const lite=new Set(S.log.filter(e=>e.warm).map(e=>e.i));
   document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?(lite.has(i)?'l':'d'):i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),p=PH(w),sch=DL(w)?`deload 1×${p.r}`:`${p.n}×${p.r}`;
   document.getElementById('hsub').textContent=S.n>=TOTAL?'All 72 sessions done':`Week ${w} of ${WEEKS} · day ${S.n%PER+1} of ${PER} · ${sch}`}
@@ -217,7 +216,7 @@ V$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(it.side)timerStart(sec,'work',()=>timerStart(sec,'work',fin,'Side 2'),'Side 1');else timerStart(sec,'work',fin);render();return}
   if(b.dataset.ok){const [sl,j]=b.dataset.ok.split('.');const it=d.items[sl],s=it.sets[j];s.ok=!s.ok;if(s.ok)restStart(it.rest);else restStop();
     if(s.ok)afterOk(sl);else{save();render()}return}
-  if(b.dataset.act==='lite'){d.lite=!d.lite;OPENG.clear();save();render()}
+  if(b.dataset.act==='warm'){d.warm=!d.warm;OPENG.clear();save();render()}
   else if(b.dataset.act==='finish')finish();
   else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.filter(e=>e.week===12).map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
 /* ---------- таймер отдыха ---------- */
