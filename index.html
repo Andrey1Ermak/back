@@ -104,6 +104,15 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 .eff{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
 .eff button{min-height:32px;padding:2px;font-size:11px;border-color:var(--line);color:var(--muted)}
 .eff button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.deck{display:flex;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin:0 -16px;padding:4px 16px 6px;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.cardx{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;border-top:2px solid var(--navy);padding-top:10px}
+.cardx .ex{border-top:0;margin-top:0;padding-top:0}
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font:800 13px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+.grp small{font:700 12px var(--font);color:var(--muted)}
+.dots{display:flex;gap:3px;margin:12px 0 4px}
+.dots i{flex:1;height:8px;background:var(--stripe);border:1px solid var(--line);cursor:pointer}
+.dots i.d{background:var(--navy);border-color:var(--navy)}.dots i.c{background:var(--red);border-color:var(--red)}
 .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:2px 0 10px}
 .days button{min-height:34px;padding:2px;font-size:10px;letter-spacing:.02em;white-space:nowrap}
 .days button.on{background:var(--navy);color:#fff}
@@ -312,22 +321,32 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(
   if(e.dp||e.G||e.ar)h+=`<div class="eff">`+Object.entries(EFF).map(([c,t])=>`<button data-eff="${slot}.${c}" class="${(it.eff||'')===c?'on':''}">${t}</button>`).join('')+'</div>';
   return h+'</div>'}
 const OPENG=new Set();
+/* ---------- карточки: одно упражнение = одна карточка, свайп влево/вправо ---------- */
+let CUR=0,GOTO=null;
 function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>Program done</h2><div class="mut">Start a new cycle: weights carry over.</div><button data-act="restart">New cycle</button></div>`;
-  const d=draft(),w=wkOf(d.i);let h='';
-  for(const [g,title] of groupsFor(d.day)){const sl=shown(d).filter(([s])=>s[0]===g);if(!sl.length)continue;const all=sl.flatMap(([s])=>d.items[s].sets),dn=all.filter(s=>s.ok).length,o=OPENG.has(g);
-    h+=`<div class="card"><button class="gh${o?' open':''}" data-grp="${g}" aria-expanded="${o}"><span>${title}</span><small class="${dn===all.length?'full':''}">${dn}/${all.length}</small></button>`+(o?sl.map(([s])=>slotHTML(s,d.items[s])).join(''):'')+'</div>'}
-  return h+`<button class="pri" data-act="finish">Finish session</button>`}
+  const d=draft(),vis=shown(d),gt=Object.fromEntries(groupsFor(d.day));
+  if(CUR>=vis.length)CUR=0;
+  const cards=vis.map(([s],j)=>{const g=s[0],inG=vis.filter(([x])=>x[0]===g),k=inG.findIndex(([x])=>x===s)+1;
+    return `<section class="cardx" data-i="${j}"><div class="grp"><span>${esc(gt[g])}</span><small>${k}/${inG.length}</small></div>${slotHTML(s,d.items[s])}</section>`}).join('');
+  const dots=vis.map(([s],j)=>{const it=d.items[s],dn=it.sets.every(z=>z.ok);return `<i data-dot="${j}" class="${dn?'d':''}${j===CUR?' c':''}"></i>`}).join('');
+  return `<div class="deck" id="deck">${cards}</div><div class="dots" id="dots">${dots}</div><button class="pri" data-act="finish">Finish session</button>`}
+function deckW(){const dk=document.getElementById('deck'),c=dk&&dk.querySelector('.cardx');return c?c.offsetWidth+32:1}
+function markDots(){document.querySelectorAll('#dots i').forEach((x,j)=>x.classList.toggle('c',j===CUR))}
+function bindDeck(){const dk=document.getElementById('deck');if(!dk)return;
+  dk.style.scrollBehavior='auto';dk.scrollLeft=CUR*deckW();dk.style.scrollBehavior='';
+  if(GOTO!=null){const t=GOTO;GOTO=null;requestAnimationFrame(()=>dk.scrollTo({left:t*deckW(),behavior:'smooth'}));CUR=t;markDots()}
+  let tm;dk.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{CUR=Math.round(dk.scrollLeft/deckW());markDots()},80)},{passive:true})}
 let RUN=null;
-function afterOk(sl){const d=S.draft,g=sl[0],vis=shown(d),gs=groupsFor(d.day).map(x=>x[0]).filter(x=>vis.some(([s])=>s[0]===x)),done=gg=>vis.filter(([x])=>x[0]===gg).every(([x])=>d.items[x].sets.every(z=>z.ok));
-  if(done(g)){OPENG.delete(g);const nx=gs.slice(gs.indexOf(g)+1).concat(gs).find(x=>!done(x));if(nx)OPENG.add(nx);save();render();
-    const el=document.querySelector(`[data-grp="${nx||g}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+/* все подходы карточки отмечены → автоматически к следующей незаконченной карточке */
+function afterOk(sl){const d=S.draft,vis=shown(d).map(([x])=>x),i=vis.indexOf(sl),done=x=>d.items[x].sets.every(z=>z.ok);
+  if(done(sl)){const nx=vis.slice(i+1).concat(vis.slice(0,i)).find(x=>!done(x));if(nx)GOTO=vis.indexOf(nx)}
   save();render()}
 let UNDO=null;
 function finish(){UNDO=JSON.stringify(S);const d=S.draft;const items={};
   for(const [k] of shown(d)){const it=d.items[k];const anyOk=it.sets.some(s=>s.ok);
     items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,tvs:it.tvs,dl:it.dl,eff:it.eff||'o',sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
   S.base=S.base||{};const dl=DL(wkOf(d.i));if(!dl)for(const k in items)if(EX[k].G)recal(k,items[k],wkOf(d.i));
-  S.log.push({i:d.i,week:wkOf(d.i),day:d.day,dl,date:todayISO(),items});S.n++;S.draft=null;OPENG.clear();save();render();scrollTo(0,0);showUndo()}
+  S.log.push({i:d.i,week:wkOf(d.i),day:d.day,dl,date:todayISO(),items});S.n++;S.draft=null;CUR=0;save();render();scrollTo(0,0);showUndo()}
 function showUndo(){const u=document.getElementById('undo');u.hidden=false;clearTimeout(showUndo.t);showUndo.t=setTimeout(()=>{u.hidden=true;UNDO=null},8000)}
 document.getElementById('undo').addEventListener('click',e=>{if(!e.target.closest('button')||!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();document.getElementById('undo').hidden=true})
 
@@ -340,13 +359,14 @@ function spine(){document.getElementById('spine').innerHTML=Array.from({length:T
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
   const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'';
   document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL} · ≈ ${estMin(d)} min${DL(wkOf(S.n))?' · deload':''}</span>${esc(DAYS[d.day].t)}`}
-function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine()}
+function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine();bindDeck()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
 V$.addEventListener('input',e=>{const t=e.target,d=S.draft;if(t.dataset.set){const [k,j,f]=t.dataset.set.split('.');d.items[k].sets[j][f]=t.value;save()}});
-V$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=S.draft;
+V$.addEventListener('click',e=>{const dt=e.target.closest('[data-dot]');if(dt){const dk=document.getElementById('deck');CUR=+dt.dataset.dot;dk.scrollTo({left:CUR*deckW(),behavior:'smooth'});markDots();return}
+  const b=e.target.closest('button');if(!b)return;const d=S.draft;
   if(b.dataset.eff){const [sl,c]=b.dataset.eff.split('.');const it=d.items[sl];it.eff=it.eff===c?'':c;save();render();return}
-  if(b.dataset.grp){const g=b.dataset.grp;OPENG.has(g)?OPENG.delete(g):OPENG.add(g);render();return}
+  if(b.dataset.grp){return}
   if(b.dataset.go){const k=b.dataset.go;if(RUN&&RUN.k===k){RUN=null;restStop();render();return}
     const [sl,j]=k.split('.');const it=d.items[sl],s=it.sets[j];const sec=Math.max(5,Math.round(+num(s.v)||30));
     RUN={k};const fin=()=>{const dd=S.draft;if(!dd)return;const x=dd.items[sl];if(x&&x.sets[j]){x.sets[j].ok=true}RUN=null;afterOk(sl);timerStart(restFor(sl,+j),'rest')};
