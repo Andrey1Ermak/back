@@ -1,6 +1,6 @@
 # Upper Cross
 
-Weekly gym program + daily posture block, 149 sessions until May 20, 2027 at 6 sessions a week (≈ 25 blocks of 6) (a block is 6 completed sessions, not a calendar week — skipped days just stretch the program). Same design as **Neck & Thoracic**. All weights in lb.
+Weekly gym program + daily posture block, 150 sessions (≈ until May 20, 2027) at 6 sessions a week (≈ 25 blocks of 6) (a block is 6 completed sessions, not a calendar week — skipped days just stretch the program). Same design as **Neck & Thoracic**. All weights in lb.
 
 | Day | Main | + every day |
 |---|---|---|

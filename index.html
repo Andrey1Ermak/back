@@ -114,7 +114,7 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 <header><div class="wrap">
 <div class="hrow"><h1 id="htitle">Upper Cross</h1><div class="sbox"><span id="sync"></span><button id="syncBtn">Sync</button></div></div>
 <div class="syncp" id="syncp" hidden><div class="srow"><input id="syncUrl" placeholder="Google Apps Script URL" autocomplete="off"><button id="syncSave">Save</button><button id="syncOff">Disconnect</button></div><div class="mut" id="syncErr"></div></div><div class="sub" id="hlast"></div>
-<div class="spine" id="spine" aria-label="Progress: 149 sessions"></div>
+<div class="spine" id="spine" aria-label="Progress: 150 sessions"></div>
 </div></header>
 <nav id="nav" hidden></nav>
 <main><div class="wrap" id="view"></div></main>
@@ -160,8 +160,8 @@ const EX={
    тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
 const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','pc','opd']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['smp','sq','lr']},
   {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','ohe','tpd']},{d:'Post',t:'Posture',main:[]}];
-/* до 20 мая 2027 при 6 тренировках в неделю: 174 дня × 6/7 ≈ 149 сессий (≈ 25 блоков по 6) */
-const TOTAL=149,PER=6,WEEKS=Math.ceil(TOTAL/PER),U='lb';
+/* 150 сессий = 25 блоков по 6 (≈ до 20 мая 2027 при 6 тренировках в неделю) */
+const TOTAL=150,PER=6,WEEKS=Math.ceil(TOTAL/PER),U='lb';
 /* круг начинается с дня 5 (грудь + трицепс), дальше по порядку: 5 → 6 → 1 → 2 → 3 → 4 → 5 … */
 const START=4,dayOf=n=>(n+START)%PER;
 const VIEWS=[['today','Today']];
