@@ -116,7 +116,7 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 .bottom .pri{margin-top:8px}
 /* таймер отдыха и Undo — над нижней панелью */
 .rest{bottom:var(--bb,0px)!important;padding-bottom:12px!important}.undo{bottom:calc(var(--bb,0px) + 12px)!important}
-main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
+main{padding-bottom:calc(var(--bb,120px) + 8px)!important}
 .dots{display:flex;gap:3px;margin:0;justify-content:center}
 .dots i{flex:1;aspect-ratio:1;max-width:22px;border-radius:2px;background:var(--stripe);border:1px solid var(--line);cursor:pointer}
 .dots i.d{background:var(--navy);border-color:var(--navy)}.dots i.c{background:var(--red);border-color:var(--red)}
@@ -349,7 +349,11 @@ function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>Program done</h2><
   return `<div class="deck" id="deck">${cards}</div><div class="bottom"><div class="wrap"><div class="dots" id="dots">${dots}</div><button class="pri" data-act="finish">Finish session</button></div></div>`}
 function deckW(){const dk=document.getElementById('deck'),c=dk&&dk.querySelector('.cardx');return c?c.offsetWidth+32:1}
 function markDots(){document.querySelectorAll('#dots i').forEach((x,j)=>x.classList.toggle('c',j===CUR))}
-function bindDeck(){const dk=document.getElementById('deck');if(!dk)return;
+/* лента карточек занимает всё место от карточки до нижней панели — свайп работает в любой точке, а не только по самой карточке */
+function fitDeck(){const dk=document.getElementById('deck');if(!dk)return;const bb=document.querySelector('.bottom');
+  const top=dk.getBoundingClientRect().top+scrollY;dk.style.minHeight=Math.max(0,innerHeight-top-(bb?bb.offsetHeight:0)-8)+'px'}
+addEventListener('resize',fitDeck);
+function bindDeck(){const dk=document.getElementById('deck');if(!dk)return;fitDeck();
   dk.style.scrollBehavior='auto';dk.scrollLeft=CUR*deckW();dk.style.scrollBehavior='';
   if(GOTO!=null){const t=GOTO;GOTO=null;requestAnimationFrame(()=>dk.scrollTo({left:t*deckW(),behavior:'smooth'}));CUR=t;markDots()}
   let tm;dk.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{CUR=Math.round(dk.scrollLeft/deckW());markDots()},80)},{passive:true})}
