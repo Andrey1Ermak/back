@@ -92,8 +92,9 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 .sets button.go{background:var(--navy);color:#fff;font-size:14px}.sets button.go.run{background:var(--red)}
 .rest.done{background:var(--red)}
 /* Upper Cross: 6 сессий в неделю — в «спине» 6 рядов */
-.spine{grid-template-rows:repeat(6,auto);gap:3px}
-.spine i{aspect-ratio:1;border-radius:2px}
+/* 100 сессий: 4 ряда × 25, слева направо — компактно и квадратно */
+.spine{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px}
+.spine i{aspect-ratio:1;border-radius:1px}
 .spine i.l{background:var(--blue);border-color:var(--blue)}
 .cue{color:var(--muted);font-size:13px;margin-top:6px}
 .cue b{color:var(--red);font-weight:700}
