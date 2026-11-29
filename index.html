@@ -92,7 +92,8 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 .sets button.go{background:var(--navy);color:#fff;font-size:14px}.sets button.go.run{background:var(--red)}
 .rest.done{background:var(--red)}
 /* Upper Cross: 6 сессий в неделю — в «спине» 6 рядов */
-.spine{grid-template-rows:repeat(6,6px)}
+.spine{grid-template-rows:repeat(6,auto);gap:3px}
+.spine i{aspect-ratio:1;border-radius:2px}
 .spine i.l{background:var(--blue);border-color:var(--blue)}
 .cue{color:var(--muted);font-size:13px;margin-top:6px}
 .cue b{color:var(--red);font-weight:700}
@@ -115,8 +116,8 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 /* таймер отдыха и Undo — над нижней панелью */
 .rest{bottom:var(--bb,0px)!important;padding-bottom:12px!important}.undo{bottom:calc(var(--bb,0px) + 12px)!important}
 main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
-.dots{display:flex;gap:3px;margin:0}
-.dots i{flex:1;height:8px;background:var(--stripe);border:1px solid var(--line);cursor:pointer}
+.dots{display:flex;gap:3px;margin:0;justify-content:center}
+.dots i{flex:1;aspect-ratio:1;max-width:22px;border-radius:2px;background:var(--stripe);border:1px solid var(--line);cursor:pointer}
 .dots i.d{background:var(--navy);border-color:var(--navy)}.dots i.c{background:var(--red);border-color:var(--red)}
 .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:2px 0 10px}
 .days button{min-height:34px;padding:2px;font-size:10px;letter-spacing:.02em;white-space:nowrap}
@@ -128,7 +129,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
 <header><div class="wrap">
 <div class="hrow"><h1 id="htitle">Upper Cross</h1><div class="sbox"><span id="sync"></span><button id="syncBtn">Sync</button></div></div>
 <div class="syncp" id="syncp" hidden><div class="srow"><input id="syncUrl" placeholder="Google Apps Script URL" autocomplete="off"><button id="syncSave">Save</button><button id="syncOff">Disconnect</button></div><div class="mut" id="syncErr"></div></div><div class="sub" id="hlast"></div>
-<div class="spine" id="spine" aria-label="Progress: 150 sessions"></div>
+<div class="spine" id="spine" aria-label="Progress: 100 sessions"></div>
 </div></header>
 <nav id="nav" hidden></nav>
 <main><div class="wrap" id="view"></div></main>
@@ -174,8 +175,10 @@ const EX={
    тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
 const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','pc','opd']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['smp','sq','lr']},
   {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','ohe','tpd']},{d:'Post',t:'Posture',main:[]}];
-/* 150 сессий = 25 блоков по 6 (≈ до 20 мая 2027 при 6 тренировках в неделю) */
-const TOTAL=150,PER=6,WEEKS=Math.ceil(TOTAL/PER),U='lb';
+/* 100 сессий ≈ 17 блоков по 6 */
+const TOTAL=100,PER=6,WEEKS=Math.ceil(TOTAL/PER),U='lb';
+/* три фазы по ~трети программы (17 блоков: 1–6 · 7–12 · 13–17) */
+const P1=Math.round(WEEKS/3),P2=Math.round(WEEKS*2/3);
 /* круг начинается с дня 5 (грудь + трицепс), дальше по порядку: 5 → 6 → 1 → 2 → 3 → 4 → 5 … */
 const START=4,dayOf=n=>(n+START)%PER;
 const VIEWS=[['today','Today']];
@@ -193,7 +196,7 @@ const wkOf=i=>Math.floor(i/PER)+1;
      базовые 8–12 → 6–10 → 5–8; изоляция 10–15 → 8–12 → 6–10.
    Разгрузка: если в прошлом блоке 3+ оценок «Hard» (и прошлый блок сам не был разгрузкой),
    текущий блок — подходов на ~40% меньше, вес прежний, цели не растут. */
-const phaseOf=w=>w<=8?0:w<=17?1:2;
+const phaseOf=w=>w<=P1?0:w<=P2?1:2;
 const RNG={c:[[8,12],[6,10],[5,8]],i:[[10,15],[8,12],[6,10]]};
 const rng=(k,w)=>RNG[EX[k].iso?'i':'c'][phaseOf(w)];
 const DLC={};
@@ -204,7 +207,7 @@ function DL(w){if(w<=1)return false;if(DLC[w+'|'+S.log.length]!=null)return DLC[
 const dlN=n=>Math.max(1,Math.round(n*.6));
 /* пересчёт веса под другое число повторов (Эпли), вниз до шага снаряда */
 const conv=(w,from,to,step)=>Math.max(step,Math.floor(w*(1+from/30)/(1+to/30)/step)*step);
-const PH=w=>w<=8?{n:2,r:12,rest:60,rpe:'RPE 6',rir:4}:w<=17?{n:2,r:10,rest:60,rpe:'RPE 7',rir:3}:{n:2,r:8,rest:60,rpe:'RPE 7–8',rir:2.5};
+const PH=w=>w<=P1?{n:2,r:12,rest:60,rpe:'RPE 6',rir:4}:w<=P2?{n:2,r:10,rest:60,rpe:'RPE 7',rir:3}:{n:2,r:8,rest:60,rpe:'RPE 7–8',rir:2.5};
 const SHORT=new Set(['y','fp']);
 function lastItem(k){for(let j=S.log.length-1;j>=0;j--){const it=S.log[j].items[k];if(it&&it.sets.length)return Object.assign({week:S.log[j].week},it)}return null}
 function lastItems(k,n){const out=[];for(let j=S.log.length-1;j>=0&&out.length<n;j--){const it=S.log[j].items[k];if(it&&it.sets.length)out.push(Object.assign({week:S.log[j].week},it))}return out}

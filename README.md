@@ -1,6 +1,6 @@
 # Upper Cross
 
-Weekly gym program + daily posture block, 150 sessions (≈ until May 20, 2027) at 6 sessions a week (≈ 25 blocks of 6) (a block is 6 completed sessions, not a calendar week — skipped days just stretch the program). Same design as **Neck & Thoracic**. All weights in lb.
+Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈ 25 blocks of 6) (a block is 6 completed sessions, not a calendar week — skipped days just stretch the program). Same design as **Neck & Thoracic**. All weights in lb.
 
 | Day | Main | + every day |
 |---|---|---|
@@ -15,7 +15,7 @@ Weekly gym program + daily posture block, 150 sessions (≈ until May 20, 2027) 
   (6–10 compound, 8–12 isolation). All sets at the top → +step (5 lb cable/DB, 10 lb Smith, 2.5 lb lateral raise) and back to the bottom. Two sets below the range → −step.
 - **Posture block:** session 1 is calibration (12 clean reps, ~4 in reserve). After every session the app recalibrates from what you logged:
   e1RM of the session → next weight along a slowing growth curve. Beat the target → weight goes up sooner; miss it → weight comes down.
-  Blocks 1–8: 2×12 · 9–17: 2×10 · 18–25: 2×8.
+  Blocks 1–6: 2×12 · 7–12: 2×10 · 13–17: 2×8.
 - **Abs every session** (dead bug, crunch, side plank, hip raise, plank), 1 set each, small weight from day 1: +2 reps (+5 s for planks) once per block up to 24 reps / 60 s, then +weight and back to 12 reps / 30 s. Weight: dead bug — plate over the chest, crunch — plate on the chest, side plank — plate on the hip, hip raise — DB between the feet, plank — plate on the back.
 - Sessions always go in order 1 → 6 → 1. Skipped calendar days change nothing: the next session is the next one in the rotation.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.
@@ -29,7 +29,7 @@ Weekly gym program + daily posture block, 150 sessions (≈ until May 20, 2027) 
   one-arm / per-side work and light scapular raises 0:45–1:00, abs 0:30. Compounds get ±15 s per 2 reps below/above 8.
   After the last set: 0:45 if the next exercise hits a different muscle, otherwise the normal rest.
 
-- **Phases** (blocks 1–8 · 9–17 · 18–25): split rep ranges 8–12 → 6–10 → 5–8 for compounds, 10–15 → 8–12 → 6–10 for isolation. At a phase change the weight is recalculated (Epley) for the new range.
+- **Phases** (blocks 1–6 · 7–12 · 13–17): split rep ranges 8–12 → 6–10 → 5–8 for compounds, 10–15 → 8–12 → 6–10 for isolation. At a phase change the weight is recalculated (Epley) for the new range.
 - **Auto-deload:** 3+ "Hard" ratings in a block → next block has ~40% fewer sets, same weights, no target growth, no recalibration.
 - Squat and incline bench: 4 sets.
 
