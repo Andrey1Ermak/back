@@ -254,14 +254,14 @@ function dpCore(k,week){const e=EX[k],[lo,hi]=rng(k,week),LL=lastItems(k,2),L=LL
   const wOf=it=>{const x=num(it.sets[0].w);return isFinite(x)?x:e.w0},lw=wOf(L),r=L.sets.map(s=>num(s.v)||0),eff=L.eff||'o';
   const prev=Array.from({length:n},(_,j)=>Math.max(1,r[j]??r[r.length-1]));
   /* новая фаза: вес пересчитывается под новый диапазон, повторы — нижняя граница */
-  if(phaseOf(L.week)!==phaseOf(week)){const avg=r.reduce((a,x)=>a+x,0)/r.length;return{w:conv(lw,avg,lo,e.step),reps:Array(n).fill(lo),phase:1,lw,prev}}
+  if(phaseOf(L.week)!==phaseOf(week)){const avg=r.reduce((a,x)=>a+x,0)/r.length;return{w:Math.max(lw,Math.round(lw*(1+avg/30)/(1+lo/30)/e.step)*e.step),reps:Array(n).fill(lo),phase:1,lw,prev}}
   if(L.dl)return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(hi,Math.max(lo,(L.tvs&&L.tvs[0])||lo))),lw,prev};
   const low=it=>it.sets.map(s=>num(s.v)||0).filter(x=>x<lo).length>=2;
+  if(r.length>=n&&r.every(x=>x>=hi)&&eff!=='h')return{w:lw+e.step,reps:Array(n).fill(lo),up:1,lw,prev};
   /* плато: 3 сессии подряд тот же вес и сумма повторов не выросла → −10% и снова с нижней границы */
   const L3=lastItems(k,3),sum=it=>it.sets.reduce((a,x)=>a+(num(x.v)||0),0);
   if(L3.length===3&&L3.every(x=>!x.dl&&wOf(x)===lw&&phaseOf(x.week)===phaseOf(week))&&sum(L3[0])<=sum(L3[2]))
     return{w:Math.max(e.step,Math.min(lw-e.step,Math.round(lw*.9/e.step)*e.step)),reps:Array(n).fill(lo),reset:1,lw,prev};
-  if(r.length>=n&&r.every(x=>x>=hi)&&eff!=='h')return{w:lw+e.step,reps:Array(n).fill(lo),up:1,lw,prev};
   if(low(L)){if(LL[1]&&low(LL[1])&&wOf(LL[1])===lw)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(lo),down:1,lw,prev};
     return{w:lw,reps:L.tvs&&L.tvs.length===n?L.tvs.slice():Array(n).fill(lo),hold:1,lw,prev}}
   const inc=eff==='e'?2:eff==='h'?0:1;
