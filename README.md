@@ -6,7 +6,7 @@ Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈
 |---|---|---|
 | 1 · Back | Wide-grip lat pulldown · one-arm lat pulldown · preacher curl | warm-up, posture block, abs, stretches |
 | 2 · Posture | — | same |
-| 3 · Legs | Smith squat · Smith shoulder press · cable lateral raise | same |
+| 3 · Legs | Smith shoulder press · Smith squat · cable lateral raise · DB Romanian deadlift | same |
 | 4 · Posture | — | same |
 | 5 · Chest | Smith incline bench · rope pushdown · rope overhead extension | same |
 | 6 · Posture | — | same |
@@ -33,10 +33,12 @@ Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈
 - **Auto-deload:** 3+ "Hard" ratings in a block → next block has ~40% fewer sets, same weights, no target growth, no recalibration.
 - Squat and incline bench: 4 sets.
 
+- **History without extra screens:** tap a filled square in the progress grid → that session's sets; tap an exercise's name plaque → its history (first vs last, last 20 sessions).
+
 ## Sync between devices
 
 1. Go to <https://script.google.com> → **New project**, paste `apps-script.gs`.
 2. **Deploy → New deployment → Web app**: *Execute as* **Me**, *Who has access* **Anyone**. Authorize.
 3. Copy the web-app URL, open the app → **Sync** → paste → **Save**. Repeat on every device.
 
-Progress is stored in `upper-cross-sync.json` in your Google Drive; the newest copy wins.
+Progress is stored in `upper-cross-sync.json` in your Google Drive. If two devices disagree, the copy with more completed sessions wins; on a tie, the newer one.

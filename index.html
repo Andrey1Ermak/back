@@ -120,6 +120,11 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
 .dots{display:flex;gap:3px;margin:0;justify-content:center}
 .dots i{flex:1;aspect-ratio:1;max-width:22px;border-radius:2px;background:var(--stripe);border:1px solid var(--line);cursor:pointer}
 .dots i.d{background:var(--navy);border-color:var(--navy)}.dots i.c{background:var(--red);border-color:var(--red)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sbody{background:var(--bg);width:100%;max-height:78vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:4px double var(--navy)}
+.sbody h2{margin-bottom:2px}.sbody .tbl td{text-align:left}.sbody .tbl td:last-child{text-align:right;white-space:nowrap}
+.spine i.d{cursor:pointer}.selb[data-hist]{cursor:pointer}
 .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:2px 0 10px}
 .days button{min-height:34px;padding:2px;font-size:10px;letter-spacing:.02em;white-space:nowrap}
 .days button.on{background:var(--navy);color:#fff}
@@ -137,6 +142,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
 <div class="wrap syncmsg" id="syncMsg"></div>
 
 <div class="toast" id="toast" hidden></div>
+<div class="sheet" id="sheet" hidden><div class="sbody" id="sbody"></div></div>
 <div class="undo" id="undo" hidden><span>Session saved</span><button>Undo</button></div>
 <div class="rest" id="rest" hidden><div class="tw"><span class="md" id="rmd">Rest</span><span class="tm" id="rtm">0:30</span></div><div class="rb"><button data-r="-15">−15</button><button data-r="15">+15</button><button data-r="stop">Stop</button></div></div>
 <script>
@@ -162,6 +168,7 @@ const EX={
  opd:{iso:1,n:'One-Arm Cable Lat Pulldown',cue:'Pull the elbow down to the hip, feel the lat stretch at the top',u:'reps',side:1,dp:1,w0:60,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'65,65,60 × 8'},
  sq:{n:'Smith Machine Squat',cue:'Feet slightly forward, depth you control, brace before each rep',u:'reps',dp:1,w0:130,lo:6,hi:10,step:10,t0:[8,8,8,8],rest:120,was:'140 × 8,8,6'},
  smp:{n:'Smith Machine Shoulder Press',cue:'Bench upright, bar to chin level, ribs down — no arching',u:'reps',dp:1,w0:80,lo:6,hi:10,step:10,t0:[8,8,8],rest:90,was:'90 × 8,7,5'},
+ rdl:{n:'DB Romanian Deadlift',cue:'Soft knees, hips back, DBs along the legs, flat back',u:'reps',dp:1,w0:30,step:5,t0:[8,8,8],rest:120,isNew:1},
  lr:{iso:1,n:'Cable Lateral Raise',cue:'Lead with the elbow, stop at shoulder height, slow down',u:'reps',side:1,dp:1,w0:15,lo:8,hi:12,step:2.5,t0:[8,8,8],rest:60,was:'15 × 8,8,7'},
  inc:{n:'Smith Machine Incline Bench',cue:'Shoulder blades pinned back and down, bar to upper chest',u:'reps',dp:1,w0:110,lo:6,hi:10,step:10,t0:[8,8,8,8],rest:90,was:'120 × 8,7,4'},
  tpd:{iso:1,n:'Rope Tricep Pushdown',cue:'Elbows pinned, split the rope at the bottom',u:'reps',dp:1,w0:40,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'40 × 8,8,8'},
@@ -174,7 +181,7 @@ const EX={
 /* дни — это порядок сессий, а не дни недели.
    Порядок упражнений: одна мышца не идёт два раза подряд, где это возможно;
    тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
-const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','pc','opd']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['smp','sq','lr']},
+const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','pc','opd']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['smp','sq','lr','rdl']},
   {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','ohe','tpd']},{d:'Post',t:'Posture',main:[]}];
 /* 100 сессий ≈ 17 блоков по 6 */
 const TOTAL=100,PER=6,WEEKS=Math.ceil(TOTAL/PER),U='lb';
@@ -286,7 +293,7 @@ const ABS=['db','cr','sp','hr','pl'];
      односторонние упражнения короче: пока работает одна сторона, другая отдыхает · пресс 30 · растяжка 10.
    Поправка на повторы (только базовые ≥ 90 с): меньше 8 повторов — дольше, больше 8 — короче (±15 с за 2 повтора).
    После последнего подхода — переход: 45 с, если следующее упражнение на другую мышцу; иначе обычный отдых. */
-const REST={sq:[150,'legs'],smp:[120,'delt'],inc:[120,'chest'],lpd:[120,'lats'],opd:[60,'lats'],pc:[75,'bi'],tpd:[75,'tri'],ohe:[75,'tri'],lr:[45,'delt'],
+const REST={sq:[150,'legs'],rdl:[120,'hams'],smp:[120,'delt'],inc:[120,'chest'],lpd:[120,'lats'],opd:[60,'lats'],pc:[75,'bi'],tpd:[75,'tri'],ohe:[75,'tri'],lr:[45,'delt'],
   row:[75,'back'],lm:[45,'serr'],y:[45,'trap'],fp:[60,'rear'],cr:[30,'core'],db:[30,'core'],sp:[30,'core'],hr:[30,'core'],pl:[30,'core'],
   roll:[10,'mob'],pd:[10,'mob'],pec:[10,'mob'],po:[0,'mob']};
 function restFor(sl,j){const d=S.draft,it=d.items[sl],R=REST[it.k]||[60,'x'];let base=R[0];
@@ -309,7 +316,7 @@ let push=()=>{};
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3600)}
 
 function buildItem(k,i){const e=EX[k];
-  if(e.dp){const t=dpTarget(k,wkOf(i));return{k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up&&!t.dl,down:!!t.down&&!t.dl,hold:!!t.hold&&!t.dl,dl:!!t.dl,phase:!!t.phase&&!t.dl,rng:rng(k,wkOf(i)),tvs:t.reps.slice(),rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
+  if(e.dp){const t=dpTarget(k,wkOf(i));return{first:!!e.isNew&&!lastItem(k),k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up&&!t.dl,down:!!t.down&&!t.dl,hold:!!t.hold&&!t.dl,dl:!!t.dl,phase:!!t.phase&&!t.dl,rng:rng(k,wkOf(i)),tvs:t.reps.slice(),rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
   const p=plan(k,wkOf(i));
   return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,up:!!p.up,dl:!!p.dl,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
 function newDraft(day){const i=S.n;const d={i,day,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
@@ -322,10 +329,11 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(
   if(it.up)note=e.ar?e.how:`+${e.step} ${U}`;
   if(it.down)note=`−${e.step} ${U}`;
   if(it.hold)note='Repeat';
+  if(it.first)note='Set weight';
   if(it.dl)note='Deload';
   if(it.phase)note=`New ${it.rng[0]}–${it.rng[1]}`;
   const sub=[tag,note].filter(Boolean).map(x=>`<em>${esc(x)}</em>`).join('');
-  let h=`<div class="ex"><div class="selb static"><span class="nmx">${esc(e.n)}</span>${sub?`<span class="hint">${sub}</span>`:''}</div>`;
+  let h=`<div class="ex"><div class="selb static" data-hist="${it.k}"><span class="nmx">${esc(e.n)}</span>${sub?`<span class="hint">${sub}</span>`:''}</div>`;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>${U}</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
   if(e.dp||e.G||e.ar)h+=`<div class="eff">`+Object.entries(EFF).map(([c,t])=>`<button data-eff="${slot}.${c}" class="${(it.eff||'')===c?'on':''}">${t}</button>`).join('')+'</div>';
   return h+'</div>'}
@@ -362,9 +370,24 @@ document.getElementById('undo').addEventListener('click',e=>{if(!e.target.closes
 /* когда была сессия: today / yesterday / N days ago */
 function ago(dt){const a=new Date(dt+'T00:00'),b=new Date(todayISO()+'T00:00'),n=Math.round((b-a)/864e5);return n<=0?'today':n===1?'yesterday':n+' days ago'}
 function dname(e){return e.day!=null&&DAYS[e.day]?DAYS[e.day].t:'Session'}
+/* ---------- история: тап по закрашенной клетке — сессия; тап по плашке упражнения — его история ---------- */
+function setsTxt(it){const e=EX[it.k]||{},sec=it.u==='sec';return it.sets.map(s=>{const w=num(s.w);return (isFinite(w)&&w>0?fmt(w)+'×':'')+s.v+(sec?' s':'')}).join(', ')}
+const EFS={e:'E',o:'',h:'H'};
+function openSheet(html){document.getElementById('sbody').innerHTML=html+'<button class="pri" data-close="1">Close</button>';document.getElementById('sheet').hidden=false}
+function sessionSheet(i){const e=S.log.find(x=>x.i===i);if(!e)return;
+  let h=`<h2>Session ${i+1} · ${esc(dname(e))}</h2><div class="mut">${e.date} · ${ago(e.date)}${e.dl?' · deload':''}</div><table class="tbl">`;
+  for(const k in e.items){const it=e.items[k],x=EX[k];if(!x)continue;h+=`<tr><td>${esc(x.n)}</td><td>${setsTxt(it)}${it.eff&&EFS[it.eff]?' · '+EFS[it.eff]:''}</td></tr>`}
+  openSheet(h+'</table>')}
+function exSheet(k){const x=EX[k],L=S.log.filter(e=>e.items[k]&&e.items[k].sets.length);
+  let h=`<h2>${esc(x.n)}</h2>`;if(!L.length){openSheet(h+'<div class="mut">No sessions yet.</div>');return}
+  const f=L[0].items[k],l=L[L.length-1].items[k];h+=`<div class="mut">First: ${setsTxt(f)} · Last: ${setsTxt(l)}</div><table class="tbl">`;
+  for(const e of L.slice(-20).reverse())h+=`<tr><td>${e.date.slice(5).replace('-','/')} · #${e.i+1}</td><td>${setsTxt(e.items[k])}${e.items[k].eff&&EFS[e.items[k].eff]?' · '+EFS[e.items[k].eff]:''}</td></tr>`;
+  openSheet(h+'</table>')}
+document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))document.getElementById('sheet').hidden=true});
+document.getElementById('spine').addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t)sessionSheet(+t.dataset.s)});
 const V={today:vToday};
 function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
-function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}" title="Session ${i+1}"></i>`).join('');
+function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}"${i<S.n?` data-s="${i}"`:''}></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
   const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'';
   document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL} · ≈ ${estMin(d)} min${DL(wkOf(S.n))?' · deload':''}</span>${esc(DAYS[d.day].t)}`}
@@ -373,7 +396,8 @@ function render(){const c=cur();document.getElementById('view').innerHTML=V[c]()
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
 V$.addEventListener('input',e=>{const t=e.target,d=S.draft;if(t.dataset.set){const [k,j,f]=t.dataset.set.split('.');d.items[k].sets[j][f]=t.value;save()}});
-V$.addEventListener('click',e=>{const dt=e.target.closest('[data-dot]');if(dt){const dk=document.getElementById('deck');CUR=+dt.dataset.dot;dk.scrollTo({left:CUR*deckW(),behavior:'smooth'});markDots();return}
+V$.addEventListener('click',e=>{const hs=e.target.closest('[data-hist]');if(hs){exSheet(hs.dataset.hist);return}
+  const dt=e.target.closest('[data-dot]');if(dt){const dk=document.getElementById('deck');CUR=+dt.dataset.dot;dk.scrollTo({left:CUR*deckW(),behavior:'smooth'});markDots();return}
   const b=e.target.closest('button');if(!b)return;const d=S.draft;
   if(b.dataset.eff){const [sl,c]=b.dataset.eff.split('.');const it=d.items[sl];it.eff=it.eff===c?'':c;save();render();return}
   if(b.dataset.grp){return}
@@ -408,8 +432,10 @@ async function sync(){if(!syncUrl)return setStatus('');if(navigator.onLine===fal
   if(syncing){again=true;return}syncing=true;setStatus('☁︎ …');
   try{if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(syncUrl))throw new Error('The URL must look like https://script.google.com/macros/s/…/exec (copy the Web app URL from Deploy → Manage deployments).');let r;try{r=await fetch(syncUrl)}catch(e){throw new Error('Download failed. Usually the deployment access is not “Anyone”, or the script was not authorized. Redeploy: Deploy → Manage deployments → Edit → Who has access: Anyone.')}const txt=await r.text();let rem;try{rem=JSON.parse(txt)}catch(e){throw new Error('The script did not return JSON (HTTP '+r.status+'). Open the script, run doGet once to grant Drive access, then create a new deployment version.')}
     const R2=rem&&rem.s&&rem.s.v===3?rem.s:null;
-    if(R2&&(R2.ts||0)>(S.ts||0)){S=migrate(R2);try{localStorage.setItem('ucs-state',JSON.stringify(S))}catch(e){}render()}
-    else if(!R2||(S.ts||0)>(R2.ts||0)){const p=await fetch(syncUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({s:S})});const pt=await p.text();if(!pt.trim().startsWith('{'))throw new Error('Upload: script did not return JSON (HTTP '+p.status+')')}
+    /* слияние: больше сессий побеждает; при равенстве — более свежая копия */
+    const remoteWins=R2&&((R2.n||0)>(S.n||0)||((R2.n||0)===(S.n||0)&&(R2.ts||0)>(S.ts||0)));
+    if(remoteWins){S=migrate(R2);try{localStorage.setItem('ucs-state',JSON.stringify(S))}catch(e){}render()}
+    else if(!R2||(S.n||0)>(R2.n||0)||(S.ts||0)>(R2.ts||0)){const p=await fetch(syncUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({s:S})});const pt=await p.text();if(!pt.trim().startsWith('{'))throw new Error('Upload: script did not return JSON (HTTP '+p.status+')')}
     document.getElementById('syncErr').textContent='';document.getElementById('syncMsg').textContent='';setStatus('☁︎ ✓')}
   catch(e){const m=e.message||String(e);document.getElementById('syncErr').textContent=m;document.getElementById('syncMsg').textContent=m;setStatus('☁︎ ✗')}
   finally{syncing=false;if(again){again=false;sync()}}}
