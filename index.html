@@ -120,6 +120,7 @@ main{padding-bottom:calc(var(--bb,120px) + 8px)!important}
 .dots{display:flex;gap:3px;margin:0;justify-content:center}
 .dots i{flex:1;aspect-ratio:1;max-width:22px;border-radius:2px;background:var(--stripe);border:1px solid var(--line);cursor:pointer}
 .dots i.d{background:var(--navy);border-color:var(--navy)}.dots i.c{background:var(--red);border-color:var(--red)}
+.yt{display:inline-flex;align-items:center;justify-content:center;width:22px;height:16px;margin-left:8px;vertical-align:2px;background:#e62117;color:#fff;border-radius:4px;font-size:9px;text-decoration:none;line-height:1}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
 .sheet[hidden]{display:none}
 .sbody{background:var(--bg);width:100%;max-height:78vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:4px double var(--navy)}
@@ -181,6 +182,8 @@ const EX={
 /* дни — это порядок сессий, а не дни недели.
    Порядок упражнений: одна мышца не идёт два раза подряд, где это возможно;
    тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
+/* видео по технике: одно на упражнение (YouTube) */
+const VID={"inc": "obiun9YWitM", "lpd": "O94yEoGXtBY", "sq": "SxNLDFY5VvQ", "rdl": "aa57T45iFSE", "fp": "0Po47vvj9g4", "y": "66WFQu1eyg8", "row": "wvWCXvlKBfg", "lm": "pNUvBG72Tjs", "roll": "mRXo0G3JWzQ", "pd": "riVxa9By-pM", "pec": "Qa4LPRjj0Yw", "po": "e_ArVX24NlE", "pc": "U77nfbV43uo", "opd": "jykYYKk4BRo", "smp": "gGONqI4kihk", "lr": "epjuphvl0is", "tpd": "d-ySLTHUgQA", "ohe": "MHZtr8HfLHk", "db": "-gRN_JyVTLY", "cr": "TBZAdtsoGgw", "sp": "rCxF2nG9vQ0", "hr": "CpPEFVL-snA", "pl": "6LqqeBtFn9M"};
 const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','pc','opd']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['smp','sq','lr','rdl']},
   {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','ohe','tpd']},{d:'Post',t:'Posture',main:[]}];
 /* 100 сессий ≈ 17 блоков по 6 */
@@ -342,7 +345,7 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(
   if(it.dl)note='Deload';
   if(it.phase)note=`New ${it.rng[0]}–${it.rng[1]}`;
   const sub=[tag,note].filter(Boolean).map(x=>`<em>${esc(x)}</em>`).join('');
-  let h=`<div class="ex"><div class="selb static" data-hist="${it.k}"><span class="nmx">${esc(e.n)}</span>${sub?`<span class="hint">${sub}</span>`:''}</div>`;
+  let h=`<div class="ex"><div class="selb static" data-hist="${it.k}"><span class="nmx">${esc(e.n)}${VID[it.k]?`<a class="yt" href="https://www.youtube.com/watch?v=${VID[it.k]}" target="_blank" rel="noopener" aria-label="Technique video">▶</a>`:''}</span>${sub?`<span class="hint">${sub}</span>`:''}</div>`;
   h+=`<div class="sets">`+it.sets.map((s,j)=>`<span>${j+1}</span><label class="cell${kg?'':' w2'}"><input inputmode="numeric" data-set="${slot}.${j}.v" value="${esc(s.v)}"><i>${sec?'sec':'reps'}</i></label>${kg?`<label class="cell"><input inputmode="decimal" data-set="${slot}.${j}.w" value="${esc(s.w)}" placeholder="0"><i>${U}</i></label>`:''}${sec&&!s.ok?`<button class="ok go${RUN&&RUN.k===slot+'.'+j?' run':''}" data-go="${slot}.${j}" aria-label="Start set ${j+1}">${RUN&&RUN.k===slot+'.'+j?'■':'▶'}</button>`:`<button class="ok${s.ok?' on':''}" data-ok="${slot}.${j}" aria-pressed="${!!s.ok}" aria-label="Set ${j+1} done">✓</button>`}`).join('')+'</div>';
   if(e.dp||e.G||e.ar)h+=`<div class="eff">`+Object.entries(EFF).map(([c,t])=>`<button data-eff="${slot}.${c}" class="${(it.eff||'')===c?'on':''}">${t}</button>`).join('')+'</div>';
   return h+'</div>'}
@@ -409,7 +412,7 @@ function render(){const c=cur();document.getElementById('view').innerHTML=V[c]()
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
 V$.addEventListener('input',e=>{const t=e.target,d=S.draft;if(t.dataset.set){const [k,j,f]=t.dataset.set.split('.');d.items[k].sets[j][f]=t.value;save()}});
-V$.addEventListener('click',e=>{const hs=e.target.closest('[data-hist]');if(hs){exSheet(hs.dataset.hist);return}
+V$.addEventListener('click',e=>{if(e.target.closest('a.yt'))return;const hs=e.target.closest('[data-hist]');if(hs){exSheet(hs.dataset.hist);return}
   const dt=e.target.closest('[data-dot]');if(dt){const dk=document.getElementById('deck');CUR=+dt.dataset.dot;dk.scrollTo({left:CUR*deckW(),behavior:'smooth'});markDots();return}
   const b=e.target.closest('button');if(!b)return;const d=S.draft;
   if(b.dataset.eff){const [sl,c]=b.dataset.eff.split('.');const it=d.items[sl];it.eff=it.eff===c?'':c;save();render();return}
