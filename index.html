@@ -17,7 +17,7 @@
 --font:Abadi,"Abadi MT","Gill Sans","Gill Sans MT","Avenir Next",-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--font);overflow-x:clip}
-header{padding:calc(env(safe-area-inset-top) + 14px) 16px 0}
+header{padding:calc(max(env(safe-area-inset-top),44px) + 14px) 16px 0}
 .wrap{max-width:720px;margin:0 auto}
 h1{font-size:min(24px,5.2vw);font-weight:800;letter-spacing:.01em;margin:0;color:var(--navy);text-transform:uppercase;padding-bottom:8px;border-bottom:4px double var(--navy)}
 .sub{color:var(--muted);font-size:13px;margin-top:8px;letter-spacing:.02em}
@@ -78,7 +78,7 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--blue);out
 .syncmsg{padding:6px 16px calc(env(safe-area-inset-bottom) + 90px);color:var(--red);font-size:13px;word-break:break-word}
 #sync{color:var(--muted);font-size:13px}
 .syncp{padding:0 16px 100px}.syncp input{width:100%;font:16px var(--font);padding:10px;border:1px solid var(--line);border-radius:2px;margin-bottom:8px}
-main{padding-bottom:16px!important}
+
 button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height:48px;font-size:14px;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:2px;font:700 13px var(--font);letter-spacing:.04em;text-transform:uppercase;max-width:90vw;z-index:9}
 .rest{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18);transition:background .2s}
@@ -110,7 +110,12 @@ button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height
 .cardx .ex{border-top:0;margin-top:0;padding-top:0}
 .grp{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font:800 13px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
 .grp small{font:700 12px var(--font);color:var(--muted)}
-.dots{display:flex;gap:3px;margin:12px 0 4px}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bottom .pri{margin-top:8px}
+/* таймер отдыха и Undo — над нижней панелью */
+.rest{bottom:var(--bb,0px)!important;padding-bottom:12px!important}.undo{bottom:calc(var(--bb,0px) + 12px)!important}
+main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
+.dots{display:flex;gap:3px;margin:0}
 .dots i{flex:1;height:8px;background:var(--stripe);border:1px solid var(--line);cursor:pointer}
 .dots i.d{background:var(--navy);border-color:var(--navy)}.dots i.c{background:var(--red);border-color:var(--red)}
 .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:2px 0 10px}
@@ -329,7 +334,7 @@ function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>Program done</h2><
   const cards=vis.map(([s],j)=>{const g=s[0],inG=vis.filter(([x])=>x[0]===g),k=inG.findIndex(([x])=>x===s)+1;
     return `<section class="cardx" data-i="${j}"><div class="grp"><span>${esc(gt[g])}</span><small>${k}/${inG.length}</small></div>${slotHTML(s,d.items[s])}</section>`}).join('');
   const dots=vis.map(([s],j)=>{const it=d.items[s],dn=it.sets.every(z=>z.ok);return `<i data-dot="${j}" class="${dn?'d':''}${j===CUR?' c':''}"></i>`}).join('');
-  return `<div class="deck" id="deck">${cards}</div><div class="dots" id="dots">${dots}</div><button class="pri" data-act="finish">Finish session</button>`}
+  return `<div class="deck" id="deck">${cards}</div><div class="bottom"><div class="wrap"><div class="dots" id="dots">${dots}</div><button class="pri" data-act="finish">Finish session</button></div></div>`}
 function deckW(){const dk=document.getElementById('deck'),c=dk&&dk.querySelector('.cardx');return c?c.offsetWidth+32:1}
 function markDots(){document.querySelectorAll('#dots i').forEach((x,j)=>x.classList.toggle('c',j===CUR))}
 function bindDeck(){const dk=document.getElementById('deck');if(!dk)return;
@@ -359,7 +364,8 @@ function spine(){document.getElementById('spine').innerHTML=Array.from({length:T
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
   const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'';
   document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL} · ≈ ${estMin(d)} min${DL(wkOf(S.n))?' · deload':''}</span>${esc(DAYS[d.day].t)}`}
-function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine();bindDeck()}
+function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine();bindDeck();
+  const bb=document.querySelector('.bottom');document.documentElement.style.setProperty('--bb',(bb?bb.offsetHeight:0)+'px')}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const V$=document.getElementById('view');
 V$.addEventListener('input',e=>{const t=e.target,d=S.draft;if(t.dataset.set){const [k,j,f]=t.dataset.set.split('.');d.items[k].sets[j][f]=t.value;save()}});
