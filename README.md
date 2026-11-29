@@ -35,6 +35,11 @@ Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈
 
 - **History without extra screens:** tap a filled square in the progress grid → that session's sets; tap an exercise's name plaque → its history (first vs last, last 20 sessions).
 
+- **Limits (no runaway sessions):** set counts never grow — split 3 sets (4 on squat/incline), posture 2 sets on posture days and 1 set on split days, abs 1 set
+  (3 anti-extension exercises on legs day). Reps capped by phase ranges; abs weight capped (crunch/hip raise/side plank 25 lb, dead bug 15 lb, plank 45 lb).
+  Estimated time across all 100 sessions: posture 24–29 min, back 36–42, chest 38–43, legs 44–48.
+- **Plateau reset:** same weight for 3 sessions and no rep gain → about −10% (at least one step) and rebuild from the bottom of the range.
+
 ## Sync between devices
 
 1. Go to <https://script.google.com> → **New project**, paste `apps-script.gs`.

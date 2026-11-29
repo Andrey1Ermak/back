@@ -173,11 +173,11 @@ const EX={
  inc:{n:'Smith Machine Incline Bench',cue:'Shoulder blades pinned back and down, bar to upper chest',u:'reps',dp:1,w0:110,lo:6,hi:10,step:10,t0:[8,8,8,8],rest:90,was:'120 × 8,7,4'},
  tpd:{iso:1,n:'Rope Tricep Pushdown',cue:'Elbows pinned, split the rope at the bottom',u:'reps',dp:1,w0:40,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'40 × 8,8,8'},
  ohe:{iso:1,n:'Rope Overhead Tricep Extension',cue:'Elbows forward, deep stretch behind the head',u:'reps',dp:1,w0:35,lo:8,hi:12,step:5,t0:[8,8,8],rest:60,was:'35 × 8,8,8'},
- cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate on chest'},
- db:{n:'Dead Bug',cue:'Lower back pressed down, opposite arm and leg, slow',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate, arms up'},
- sp:{n:'Side Plank',cue:'Hips high, straight line',u:'sec',side:1,ar:1,bw:1,r0:30,inc:5,cap:60,r1:30,wstep:5,how:'plate on hip'},
- hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'DB between feet'},
- pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on back'}};
+ cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate on chest',wmax:25},
+ db:{n:'Dead Bug',cue:'Lower back pressed down, opposite arm and leg, slow',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate, arms up',wmax:15},
+ sp:{n:'Side Plank',cue:'Hips high, straight line',u:'sec',side:1,ar:1,bw:1,r0:30,inc:5,cap:60,r1:30,wstep:5,how:'plate on hip',wmax:25},
+ hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'DB between feet',wmax:25},
+ pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on back',wmax:45}};
 /* дни — это порядок сессий, а не дни недели.
    Порядок упражнений: одна мышца не идёт два раза подряд, где это возможно;
    тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
@@ -257,6 +257,10 @@ function dpCore(k,week){const e=EX[k],[lo,hi]=rng(k,week),LL=lastItems(k,2),L=LL
   if(phaseOf(L.week)!==phaseOf(week)){const avg=r.reduce((a,x)=>a+x,0)/r.length;return{w:conv(lw,avg,lo,e.step),reps:Array(n).fill(lo),phase:1,lw,prev}}
   if(L.dl)return{w:lw,reps:Array.from({length:n},(_,j)=>Math.min(hi,Math.max(lo,(L.tvs&&L.tvs[0])||lo))),lw,prev};
   const low=it=>it.sets.map(s=>num(s.v)||0).filter(x=>x<lo).length>=2;
+  /* плато: 3 сессии подряд тот же вес и сумма повторов не выросла → −10% и снова с нижней границы */
+  const L3=lastItems(k,3),sum=it=>it.sets.reduce((a,x)=>a+(num(x.v)||0),0);
+  if(L3.length===3&&L3.every(x=>!x.dl&&wOf(x)===lw&&phaseOf(x.week)===phaseOf(week))&&sum(L3[0])<=sum(L3[2]))
+    return{w:Math.max(e.step,Math.min(lw-e.step,Math.round(lw*.9/e.step)*e.step)),reps:Array(n).fill(lo),reset:1,lw,prev};
   if(r.length>=n&&r.every(x=>x>=hi)&&eff!=='h')return{w:lw+e.step,reps:Array(n).fill(lo),up:1,lw,prev};
   if(low(L)){if(LL[1]&&low(LL[1])&&wOf(LL[1])===lw)return{w:Math.max(e.step,lw-e.step),reps:Array(n).fill(lo),down:1,lw,prev};
     return{w:lw,reps:L.tvs&&L.tvs.length===n?L.tvs.slice():Array(n).fill(lo),hold:1,lw,prev}}
@@ -274,18 +278,22 @@ function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r1,w:
   const ok=prev.every(it=>it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv));if(!ok||prev.some(it=>it.eff==='h'))return{n:L.n,v:L.tv,w:lw};
   const easy=prev.length&&prev.every(it=>it.eff==='e');
   if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc*(easy?2:1)),w:lw};
+  if(lw+e.wstep>e.wmax)return{n:1,v:e.cap,w:lw};
   return{n:1,v:e.r1,w:lw+e.wstep,up:1}}
-function plan(k,week){const e=EX[k],ph=PH(week);
+function plan(k,week,day){const e=EX[k],ph=PH(week),split=day!=null&&DAYS[day].main.length>0;
   if(k==='roll')return{n:1,v:45,rest:10};
   if(k==='pd')return{n:1,v:10,rest:10};
   if(k==='pec')return{n:1,v:30,rest:10};
   if(k==='po')return{n:1,v:45,rest:0};
   if(e.ar){const t=arTarget(k,week);return DL(week)?{n:1,v:(lastItem(k)||{tv:t.v}).tv,w:t.w,dl:1,rest:15}:{n:t.n,v:t.v,w:t.w,up:t.up,rest:15}}
   const W=weight(k,week);if(DL(week)){const L=lastW(k);return{n:1,v:ph.r,w:L&&isFinite(L.w)?L.w:W.w,dl:1,rest:SHORT.has(k)?45:ph.rest}}
-  return{n:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
+  /* в дни сплита осанка — 1 подход (её главный объём в дни осанки), чтобы тренировка не разрасталась */
+  return{n:split?1:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
 /* пресс — каждый день */
 /* пресс: два упражнения на удержание корпуса (dead bug, боковая планка) вместо двух на сгибание */
 const ABS=['db','cr','sp','hr','pl'];
+/* в самый длинный день (4 упражнения сплита) пресс — 3 упражнения на удержание корпуса, чтобы уложиться по времени */
+const ABS_SHORT=['db','sp','pl'];
 /* ---------- отдых между подходами ----------
    База по типу упражнения (сек):
      тяжёлая база (присед) 150 · жимы в Смите и тяга верхнего блока 120 ·
@@ -301,7 +309,7 @@ function restFor(sl,j){const d=S.draft,it=d.items[sl],R=REST[it.k]||[60,'x'];let
   if(j<it.sets.length-1)return base;
   const order=shown(d).map(([x])=>x),nx=order[order.indexOf(sl)+1];if(!nx)return 0;
   const N=REST[d.items[nx].k]||[0,'y'];return N[1]===R[1]?base:Math.min(base,45)}
-const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','y'],['a2','row'],['a3','lm'],['a4','fp'],...ABS.map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
+const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','y'],['a2','row'],['a3','lm'],['a4','fp'],...(DAYS[day].main.length>3?ABS_SHORT:ABS).map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
 const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture'],['z','Abs'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 /* оценка времени сессии: повтор ≈ 3 с (обе стороны для односторонних), отдых — как у таймера, +20 с на подготовку к упражнению */
@@ -316,8 +324,8 @@ let push=()=>{};
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3600)}
 
 function buildItem(k,i){const e=EX[k];
-  if(e.dp){const t=dpTarget(k,wkOf(i));return{first:!!e.isNew&&!lastItem(k),k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up&&!t.dl,down:!!t.down&&!t.dl,hold:!!t.hold&&!t.dl,dl:!!t.dl,phase:!!t.phase&&!t.dl,rng:rng(k,wkOf(i)),tvs:t.reps.slice(),rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
-  const p=plan(k,wkOf(i));
+  if(e.dp){const t=dpTarget(k,wkOf(i));return{first:!!e.isNew&&!lastItem(k),k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up&&!t.dl,down:!!t.down&&!t.dl,hold:!!t.hold&&!t.dl,reset:!!t.reset&&!t.dl,dl:!!t.dl,phase:!!t.phase&&!t.dl,rng:rng(k,wkOf(i)),tvs:t.reps.slice(),rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
+  const p=plan(k,wkOf(i),dayOf(i));
   return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,up:!!p.up,dl:!!p.dl,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
 function newDraft(day){const i=S.n;const d={i,day,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
 function draft(){const d=S.draft;if(!d||d.i!==S.n||!d.items||d.day!==dayOf(S.n)||slotsFor(d.day).some(([s,k])=>!d.items[s]||d.items[s].k!==k))S.draft=newDraft(dayOf(S.n));return S.draft}
@@ -330,6 +338,7 @@ function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(
   if(it.down)note=`−${e.step} ${U}`;
   if(it.hold)note='Repeat';
   if(it.first)note='Set weight';
+  if(it.reset)note='Reset −10%';
   if(it.dl)note='Deload';
   if(it.phase)note=`New ${it.rng[0]}–${it.rng[1]}`;
   const sub=[tag,note].filter(Boolean).map(x=>`<em>${esc(x)}</em>`).join('');
