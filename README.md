@@ -23,6 +23,7 @@ Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈
 - **Effort tap** under every progressing exercise: Easy / OK / Hard (default OK).
   Split: Easy +2 reps per set, OK +1, Hard — target holds (no weight jump either). Posture: effort adjusts the assumed reps in reserve (±2).
   Abs: any Hard in the last block holds the step, all Easy doubles it.
+- **Easy acts immediately:** posture — all sets done + Easy → +1 step next session; done + OK → weight never drops below last time. Abs — done + Easy → +2 reps (+5 s) next session instead of waiting for the block.
 - **Two-strike rule:** one bad session never drops the weight — the target repeats. Two misses in a row → −step.
 
 - **Rest is set per exercise:** squat 2:30, Smith presses and lat pulldown 2:00, arm isolation 1:15, posture row 1:15, face pull 1:00,

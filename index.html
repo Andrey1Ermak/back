@@ -235,7 +235,13 @@ const curve=(k,w)=>1+EX[k].G*(1-Math.exp(-(Math.max(1,w)-1)/10));
 function planW(k,week){const e=EX[k],b=S.base&&S.base[k];if(!b)return null;const ph=PH(week);
   const raw=b.e1*curve(k,week)/curve(k,b.week)/(1+(ph.r+ph.rir)/30);
   return Math.max(e.inc,Math.round(raw/e.inc)*e.inc)}
-function weight(k,week){const P=planW(k,week);return P==null?{w:EX[k].w0,calib:1}:{w:P}}
+/* после выполненной сессии вес не падает; «Easy» → сразу +1 шаг в следующую сессию (не ждать конца блока) */
+function weight(k,week){const e=EX[k],P=planW(k,week);if(P==null)return{w:e.w0,calib:1};
+  const L=lastItem(k);if(!L)return{w:P};const lw=Math.max(0,...L.sets.map(s=>num(s.w)).filter(isFinite));
+  const ok=L.sets.length>=L.n&&L.sets.every(s=>num(s.v)>=L.tv&&num(s.w)>=L.tw);
+  if(ok&&L.eff==='e')return{w:Math.max(P,lw+e.inc),up:P<lw+e.inc+.01&&1};
+  if(ok&&L.eff!=='h')return{w:Math.max(P,lw)};
+  return{w:P}}
 /* усилие уточняет запас: легко +2 повтора в запасе, тяжело −2 (минимум 0,5).
    Выполнил: легко/нормально → max(факт, прогноз); тяжело → по факту (вес держится).
    Не выполнил: первый раз база не меняется (вес держится), второй раз подряд — снижается до факта. */
@@ -275,6 +281,9 @@ function dpCore(k,week){const e=EX[k],[lo,hi]=rng(k,week),LL=lastItems(k,2),L=LL
    3) (без второго подхода, чтобы пресс оставался коротким) потолок → +вес (блин/гантель/утяжелители) и повторы снова с 12 (планка с 30 с), дальше по кругу */
 function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r1,w:e.wstep,up:1}; /* старт сразу с небольшим весом */
   const w1=num(L.sets[0]&&L.sets[0].w),lw=isFinite(w1)?w1:(L.tw||0);
+  /* «Easy» и всё сделано → +2 повтора (+5 с) уже в следующую сессию, не дожидаясь конца блока */
+  const okL=L.sets.length>=L.n&&L.sets.every(s=>num(s.v)>=L.tv);
+  if(okL&&L.eff==='e'&&!L.dl&&!DL(week)){if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc),w:lw};if(lw+e.wstep<=e.wmax)return{n:1,v:e.r1,w:lw+e.wstep,up:1}}
   if(week==null||L.week>=week)return{n:L.n,v:L.tv,w:lw};
   if(L.dl)return{n:Math.max(1,(lastItems(k,20).find(x=>!x.dl)||L).n),v:L.tv,w:lw};
   const prev=S.log.filter(x=>x.week===L.week&&x.items[k]).map(x=>x.items[k]);
@@ -291,7 +300,7 @@ function plan(k,week,day){const e=EX[k],ph=PH(week),split=day!=null&&DAYS[day].m
   if(e.ar){const t=arTarget(k,week);return DL(week)?{n:1,v:(lastItem(k)||{tv:t.v}).tv,w:t.w,dl:1,rest:15}:{n:t.n,v:t.v,w:t.w,up:t.up,rest:15}}
   const W=weight(k,week);if(DL(week)){const L=lastW(k);return{n:1,v:ph.r,w:L&&isFinite(L.w)?L.w:W.w,dl:1,rest:SHORT.has(k)?45:ph.rest}}
   /* в дни сплита осанка — 1 подход (её главный объём в дни осанки), чтобы тренировка не разрасталась */
-  return{n:split?1:ph.n,v:ph.r,w:W.w,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
+  return{n:split?1:ph.n,v:ph.r,w:W.w,up:W.up,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
 /* пресс — каждый день */
 /* пресс: два упражнения на удержание корпуса (dead bug, боковая планка) вместо двух на сгибание */
 const ABS=['db','cr','sp','hr','pl'];
@@ -330,14 +339,17 @@ function buildItem(k,i){const e=EX[k];
   if(e.dp){const t=dpTarget(k,wkOf(i));return{first:!!e.isNew&&!lastItem(k),k,u:'reps',side:e.side||0,tv:Math.max(...t.reps),tw:t.w,n:t.reps.length,up:!!t.up&&!t.dl,down:!!t.down&&!t.dl,hold:!!t.hold&&!t.dl,reset:!!t.reset&&!t.dl,dl:!!t.dl,phase:!!t.phase&&!t.dl,rng:rng(k,wkOf(i)),tvs:t.reps.slice(),rest:e.rest,sets:t.reps.map(r=>({v:String(r),w:fmt(t.w)}))}}
   const p=plan(k,wkOf(i),dayOf(i));
   return{k,u:e.u,side:e.side||0,tv:p.v,tw:p.w,n:p.n,held:!!p.held,calib:!!p.calib,up:!!p.up,dl:!!p.dl,rest:p.rest,sets:Array.from({length:p.n},()=>({v:String(p.v),w:p.w!=null?fmt(p.w):''}))}}
-function newDraft(day){const i=S.n;const d={i,day,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
-function draft(){const d=S.draft;if(!d||d.i!==S.n||!d.items||d.day!==dayOf(S.n)||slotsFor(d.day).some(([s,k])=>!d.items[s]||d.items[s].k!==k))S.draft=newDraft(dayOf(S.n));return S.draft}
+const DRAFT_V=2;
+function newDraft(day){const i=S.n;const d={i,day,dv:DRAFT_V,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
+/* черновик пересобирается при новой логике прогрессии, если в нём ещё ничего не отмечено */
+function draft(){const d=S.draft;if(d&&d.dv!==DRAFT_V&&!Object.values(d.items||{}).some(it=>it.sets.some(z=>z.ok)))S.draft=null;
+  if(!S.draft||d.i!==S.n||!d.items||d.day!==dayOf(S.n)||slotsFor(d.day).some(([s,k])=>!d.items[s]||d.items[s].k!==k))S.draft=newDraft(dayOf(S.n));return S.draft}
 const shown=d=>slotsFor(d.day);
 
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(e.ar&&it.tw>0);
   const tag=it.side?'L/R':'';
   let note='';
-  if(it.up)note=e.ar?e.how:`+${e.step} ${U}`;
+  if(it.up)note=e.ar?e.how:`+${e.step??e.inc} ${U}`;
   if(it.down)note=`−${e.step} ${U}`;
   if(it.hold)note='Repeat';
   if(it.first)note='Set weight';
