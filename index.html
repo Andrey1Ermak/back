@@ -177,13 +177,13 @@ const EX={
  cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate on chest',wmax:25},
  db:{n:'Dead Bug',cue:'Lower back pressed down, opposite arm and leg, slow',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate, arms up',wmax:15},
  sp:{n:'Side Plank',cue:'Hips high, straight line',u:'sec',side:1,ar:1,bw:1,r0:30,inc:5,cap:60,r1:30,wstep:5,how:'plate on hip',wmax:25},
- hr:{n:'Bent Knee Hip Raise',cue:'Curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'DB between feet',wmax:25},
+ hkr:{n:'Hanging Knee Raise',cue:'Dead hang, curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:10,inc:2,cap:20,r1:10,w0:0,wstep:5,wmax:25,how:'DB between feet'},
  pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on back',wmax:45}};
 /* дни — это порядок сессий, а не дни недели.
    Порядок упражнений: одна мышца не идёт два раза подряд, где это возможно;
    тяжёлое и техничное — пока свежий (жим плеч до приседа, Y до тяг). */
 /* видео по технике: одно на упражнение (YouTube) */
-const VID={"inc": "Ii4eRJdINDg", "lpd": "O94yEoGXtBY", "sq": "SxNLDFY5VvQ", "rdl": "aa57T45iFSE", "fp": "0Po47vvj9g4", "y": "66WFQu1eyg8", "row": "wvWCXvlKBfg", "lm": "pNUvBG72Tjs", "roll": "mRXo0G3JWzQ", "pd": "riVxa9By-pM", "pec": "Qa4LPRjj0Yw", "po": "e_ArVX24NlE", "pc": "U77nfbV43uo", "opd": "jykYYKk4BRo", "smp": "gGONqI4kihk", "lr": "epjuphvl0is", "tpd": "d-ySLTHUgQA", "ohe": "MHZtr8HfLHk", "db": "-gRN_JyVTLY", "cr": "TBZAdtsoGgw", "sp": "rCxF2nG9vQ0", "hr": "CpPEFVL-snA", "pl": "6LqqeBtFn9M"};
+const VID={"inc": "Ii4eRJdINDg", "lpd": "O94yEoGXtBY", "sq": "SxNLDFY5VvQ", "rdl": "aa57T45iFSE", "fp": "0Po47vvj9g4", "y": "66WFQu1eyg8", "row": "wvWCXvlKBfg", "lm": "pNUvBG72Tjs", "roll": "mRXo0G3JWzQ", "pd": "riVxa9By-pM", "pec": "Qa4LPRjj0Yw", "po": "e_ArVX24NlE", "pc": "U77nfbV43uo", "opd": "jykYYKk4BRo", "smp": "gGONqI4kihk", "lr": "epjuphvl0is", "tpd": "d-ySLTHUgQA", "ohe": "MHZtr8HfLHk", "db": "-gRN_JyVTLY", "cr": "TBZAdtsoGgw", "sp": "rCxF2nG9vQ0", "hkr": "KhPTiWP6lB4", "pl": "6LqqeBtFn9M"};
 const DAYS=[{d:'Back',t:'Back + Biceps',main:['lpd','pc','opd']},{d:'Post',t:'Posture',main:[]},{d:'Legs',t:'Legs + Shoulders',main:['smp','sq','lr','rdl']},
   {d:'Post',t:'Posture',main:[]},{d:'Chest',t:'Chest + Triceps',main:['inc','ohe','tpd']},{d:'Post',t:'Posture',main:[]}];
 /* 100 сессий ≈ 17 блоков по 6 */
@@ -279,7 +279,7 @@ function dpCore(k,week){const e=EX[k],[lo,hi]=rng(k,week),LL=lastItems(k,2),L=LL
 /* пресс каждый день, цель растёт раз в блок (6 сессий), если все сессии прошлого блока выполнены:
    1) +2 повтора (+5 с планка) до потолка 24 / 60 с;  2) второй подход;
    3) (без второго подхода, чтобы пресс оставался коротким) потолок → +вес (блин/гантель/утяжелители) и повторы снова с 12 (планка с 30 с), дальше по кругу */
-function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return{n:1,v:e.r1,w:e.wstep,up:1}; /* старт сразу с небольшим весом */
+function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return e.w0===0?{n:1,v:e.r0,w:0}:{n:1,v:e.r1,w:e.wstep,up:1}; /* старт сразу с небольшим весом (на турнике — без веса) */
   const w1=num(L.sets[0]&&L.sets[0].w),lw=isFinite(w1)?w1:(L.tw||0);
   /* «Easy» и всё сделано → +2 повтора (+5 с) уже в следующую сессию, не дожидаясь конца блока */
   const okL=L.sets.length>=L.n&&L.sets.every(s=>num(s.v)>=L.tv);
@@ -303,7 +303,7 @@ function plan(k,week,day){const e=EX[k],ph=PH(week),split=day!=null&&DAYS[day].m
   return{n:split?1:ph.n,v:ph.r,w:W.w,up:W.up,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
 /* пресс — каждый день */
 /* пресс: два упражнения на удержание корпуса (dead bug, боковая планка) вместо двух на сгибание */
-const ABS=['db','cr','sp','hr','pl'];
+const ABS=['db','cr','sp','hkr','pl'];
 /* в самый длинный день (4 упражнения сплита) пресс — 3 упражнения на удержание корпуса, чтобы уложиться по времени */
 const ABS_SHORT=['db','sp','pl'];
 /* ---------- отдых между подходами ----------
@@ -314,7 +314,7 @@ const ABS_SHORT=['db','sp','pl'];
    Поправка на повторы (только базовые ≥ 90 с): меньше 8 повторов — дольше, больше 8 — короче (±15 с за 2 повтора).
    После последнего подхода — переход: 45 с, если следующее упражнение на другую мышцу; иначе обычный отдых. */
 const REST={sq:[150,'legs'],rdl:[120,'hams'],smp:[120,'delt'],inc:[120,'chest'],lpd:[120,'lats'],opd:[60,'lats'],pc:[75,'bi'],tpd:[75,'tri'],ohe:[75,'tri'],lr:[45,'delt'],
-  row:[75,'back'],lm:[45,'serr'],y:[45,'trap'],fp:[60,'rear'],cr:[30,'core'],db:[30,'core'],sp:[30,'core'],hr:[30,'core'],pl:[30,'core'],
+  row:[75,'back'],lm:[45,'serr'],y:[45,'trap'],fp:[60,'rear'],cr:[30,'core'],db:[30,'core'],sp:[30,'core'],hkr:[45,'core'],pl:[30,'core'],
   roll:[10,'mob'],pd:[10,'mob'],pec:[10,'mob'],po:[0,'mob']};
 function restFor(sl,j){const d=S.draft,it=d.items[sl],R=REST[it.k]||[60,'x'];let base=R[0];
   if(base>=90&&it.u==='reps')base=Math.max(60,base+Math.round((8-(+num(it.tv)||8))/2)*15);
