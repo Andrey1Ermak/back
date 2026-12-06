@@ -6,7 +6,7 @@ Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈
 |---|---|---|
 | 1 · Back | Wide-grip lat pulldown · one-arm lat pulldown · preacher curl | warm-up, posture block, abs, stretches |
 | 2 · Posture | — | same |
-| 3 · Legs | Smith shoulder press · Smith squat · cable lateral raise · DB Romanian deadlift | same |
+| 3 · Legs | Smith shoulder press · Smith squat · cable lateral raise | same |
 | 4 · Posture | — | same |
 | 5 · Chest | Smith incline bench · rope pushdown · rope overhead extension | same |
 | 6 · Posture | — | same |
