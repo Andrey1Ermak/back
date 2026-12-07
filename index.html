@@ -321,7 +321,7 @@ function restFor(sl,j){const d=S.draft,it=d.items[sl],R=REST[it.k]||[60,'x'];let
   if(j<it.sets.length-1)return base;
   const order=shown(d).map(([x])=>x),nx=order[order.indexOf(sl)+1];if(!nx)return 0;
   const N=REST[d.items[nx].k]||[0,'y'];return N[1]===R[1]?base:Math.min(base,45)}
-const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','y'],['a2','row'],['a3','lm'],['a4','fp'],...(DAYS[day].main.length>3?ABS_SHORT:ABS).map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
+const slotsFor=day=>[['w1','roll'],['w2','pd'],...DAYS[day].main.map((k,j)=>['m'+(j+1),k]),['a1','y'],['a2','row'],['a3','lm'],['a4','fp'],...(DAYS[day].d==='Legs'?ABS_SHORT:ABS).map((k,j)=>['z'+(j+1),k]),['f1','pec'],['f2','po']];
 const groupsFor=day=>[['w','Warm-up'],['m',DAYS[day].t],['a','Posture'],['z','Abs'],['f','Cool-down']];
 /* оценка времени: повтор ≈ 3 с, +30 с на переход к снаряду */
 /* оценка времени сессии: повтор ≈ 3 с (обе стороны для односторонних), отдых — как у таймера, +20 с на подготовку к упражнению */
