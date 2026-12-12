@@ -22,6 +22,7 @@ header{padding:calc(max(env(safe-area-inset-top),44px) + 14px) 16px 0}
 h1{font-size:min(24px,5.2vw);font-weight:800;letter-spacing:.01em;margin:0;color:var(--navy);text-transform:uppercase;padding-bottom:8px;border-bottom:4px double var(--navy)}
 .sub{color:var(--muted);font-size:13px;margin-top:8px;letter-spacing:.02em}
 #hlast{margin-top:2px;color:var(--navy);font-weight:700}
+.undolast{margin-left:8px;min-height:28px;padding:2px 8px;font-size:11px;background:none;border:1px solid var(--line);color:var(--muted)}
 .spine{display:grid;grid-template-rows:repeat(3,10px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px}
 .spine i{background:var(--stripe);border:1px solid var(--line)}
 .spine i.d{background:var(--navy);border-color:var(--navy)}.spine i.c{background:var(--red);border-color:var(--red)}
@@ -195,7 +196,7 @@ const START=4,dayOf=n=>(n+START)%PER;
 const VIEWS=[['today','Today']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const todayISO=()=>iso(new Date());
+let todayISO=()=>iso(new Date());
 const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:NaN};
 const fmt=x=>String(+(+x).toFixed(1));
 
@@ -390,10 +391,18 @@ let UNDO=null;
 function finish(){UNDO=JSON.stringify(S);const d=S.draft;const items={};
   for(const [k] of shown(d)){const it=d.items[k];const anyOk=it.sets.some(s=>s.ok);
     items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,tvs:it.tvs,dl:it.dl,eff:it.eff||'o',sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
-  S.base=S.base||{};const dl=DL(wkOf(d.i));if(!dl)for(const k in items)if(EX[k].G)recal(k,items[k],wkOf(d.i));
-  S.log.push({i:d.i,week:wkOf(d.i),day:d.day,dl,date:todayISO(),items});S.n++;S.draft=null;CUR=0;save();render();scrollTo(0,0);showUndo()}
+  S.base=S.base||{};const pb=JSON.parse(JSON.stringify(S.base));const dl=DL(wkOf(d.i));if(!dl)for(const k in items)if(EX[k].G)recal(k,items[k],wkOf(d.i));
+  S.log.push({i:d.i,week:wkOf(d.i),day:d.day,dl,date:todayISO(),items,pb});S.n++;S.draft=null;CUR=0;save();render();scrollTo(0,0);showUndo()}
+/* отмена последней сессии в любой момент: убрать запись из лога, вернуть веса (base) к состоянию до неё */
+let FORCE=false;
+function rebuildBase(log){const saved=todayISO;S.base={};try{for(const e of log){if(e.dl)continue;todayISO=()=>e.date;for(const k in e.items)if(EX[k]&&EX[k].G)recal(k,e.items[k],e.week)}}finally{todayISO=saved}}
+function undoLast(){const L=S.log[S.log.length-1];if(!L)return;
+  if(!confirm(`Undo last session (${dname(L)}, ${L.date})? It will be removed and you can do it again.`))return;
+  S.log.pop();S.n=Math.max(0,S.n-1);
+  if(L.pb)S.base=L.pb;else{try{rebuildBase(S.log)}catch(e){}}
+  S.draft=null;CUR=0;UNDO=null;document.getElementById('undo').hidden=true;FORCE=true;save();render();scrollTo(0,0)}
 function showUndo(){const u=document.getElementById('undo');u.hidden=false;clearTimeout(showUndo.t);showUndo.t=setTimeout(()=>{u.hidden=true;UNDO=null},8000)}
-document.getElementById('undo').addEventListener('click',e=>{if(!e.target.closest('button')||!UNDO)return;S=JSON.parse(UNDO);UNDO=null;save();render();document.getElementById('undo').hidden=true})
+document.getElementById('undo').addEventListener('click',e=>{if(!e.target.closest('button')||!UNDO)return;S=JSON.parse(UNDO);UNDO=null;FORCE=true;save();render();document.getElementById('undo').hidden=true})
 
 /* когда была сессия: today / yesterday / N days ago */
 function ago(dt){const a=new Date(dt+'T00:00'),b=new Date(todayISO()+'T00:00'),n=Math.round((b-a)/864e5);return n<=0?'today':n===1?'yesterday':n+' days ago'}
@@ -417,7 +426,7 @@ const V={today:vToday};
 function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}"${i<S.n?` data-s="${i}"`:''}></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
-  const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'';
+  const L=S.log[S.log.length-1];document.getElementById('hlast').innerHTML=L?`Last: ${esc(dname(L))} · ${esc(ago(L.date))} <button class="undolast" data-undolast="1">↶ Undo</button>`:'';
   document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL} · ≈ ${estMin(d)} min${DL(wkOf(S.n))?' · deload':''}</span>${esc(DAYS[d.day].t)}`}
 function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine();bindDeck();
   const bb=document.querySelector('.bottom');document.documentElement.style.setProperty('--bb',(bb?bb.offsetHeight:0)+'px')}
@@ -461,9 +470,9 @@ async function sync(){if(!syncUrl)return setStatus('');if(navigator.onLine===fal
   try{if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(syncUrl))throw new Error('The URL must look like https://script.google.com/macros/s/…/exec (copy the Web app URL from Deploy → Manage deployments).');let r;try{r=await fetch(syncUrl)}catch(e){throw new Error('Download failed. Usually the deployment access is not “Anyone”, or the script was not authorized. Redeploy: Deploy → Manage deployments → Edit → Who has access: Anyone.')}const txt=await r.text();let rem;try{rem=JSON.parse(txt)}catch(e){throw new Error('The script did not return JSON (HTTP '+r.status+'). Open the script, run doGet once to grant Drive access, then create a new deployment version.')}
     const R2=rem&&rem.s&&rem.s.v===3?rem.s:null;
     /* слияние: больше сессий побеждает; при равенстве — более свежая копия */
-    const remoteWins=R2&&((R2.n||0)>(S.n||0)||((R2.n||0)===(S.n||0)&&(R2.ts||0)>(S.ts||0)));
+    const force=FORCE;FORCE=false;const remoteWins=!force&&R2&&((R2.n||0)>(S.n||0)||((R2.n||0)===(S.n||0)&&(R2.ts||0)>(S.ts||0)));
     if(remoteWins){S=migrate(R2);try{localStorage.setItem('ucs-state',JSON.stringify(S))}catch(e){}render()}
-    else if(!R2||(S.n||0)>(R2.n||0)||(S.ts||0)>(R2.ts||0)){const p=await fetch(syncUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({s:S})});const pt=await p.text();if(!pt.trim().startsWith('{'))throw new Error('Upload: script did not return JSON (HTTP '+p.status+')')}
+    else if(force||!R2||(S.n||0)>(R2.n||0)||(S.ts||0)>(R2.ts||0)){const p=await fetch(syncUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({s:S})});const pt=await p.text();if(!pt.trim().startsWith('{'))throw new Error('Upload: script did not return JSON (HTTP '+p.status+')')}
     document.getElementById('syncErr').textContent='';document.getElementById('syncMsg').textContent='';setStatus('☁︎ ✓')}
   catch(e){const m=e.message||String(e);document.getElementById('syncErr').textContent=m;document.getElementById('syncMsg').textContent=m;setStatus('☁︎ ✗')}
   finally{syncing=false;if(again){again=false;sync()}}}
@@ -472,6 +481,7 @@ document.getElementById('syncBtn').addEventListener('click',()=>{const p=documen
 document.getElementById('sync').addEventListener('click',()=>sync());
 document.getElementById('syncSave').addEventListener('click',()=>{syncUrl=document.getElementById('syncUrl').value.trim();try{localStorage.setItem(SYNC_KEY,syncUrl)}catch(e){}document.getElementById('syncp').hidden=true;sync()});
 document.getElementById('syncOff').addEventListener('click',()=>{syncUrl='';try{localStorage.removeItem(SYNC_KEY)}catch(e){}document.getElementById('syncp').hidden=true;setStatus('')});
+document.getElementById('hlast').addEventListener('click',e=>{if(e.target.closest('[data-undolast]'))undoLast()});
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 render();sync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
