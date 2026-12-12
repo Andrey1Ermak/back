@@ -22,7 +22,6 @@ header{padding:calc(max(env(safe-area-inset-top),44px) + 14px) 16px 0}
 h1{font-size:min(24px,5.2vw);font-weight:800;letter-spacing:.01em;margin:0;color:var(--navy);text-transform:uppercase;padding-bottom:8px;border-bottom:4px double var(--navy)}
 .sub{color:var(--muted);font-size:13px;margin-top:8px;letter-spacing:.02em}
 #hlast{margin-top:2px;color:var(--navy);font-weight:700}
-.undolast{margin-left:8px;min-height:28px;padding:2px 8px;font-size:11px;background:none;border:1px solid var(--line);color:var(--muted)}
 .spine{display:grid;grid-template-rows:repeat(3,10px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px}
 .spine i{background:var(--stripe);border:1px solid var(--line)}
 .spine i.d{background:var(--navy);border-color:var(--navy)}.spine i.c{background:var(--red);border-color:var(--red)}
@@ -80,6 +79,12 @@ button:focus{outline:none}button:focus-visible{outline:2px solid var(--blue);out
 #sync{color:var(--muted);font-size:13px}
 .syncp{padding:0 16px 100px}.syncp input{width:100%;font:16px var(--font);padding:10px;border:1px solid var(--line);border-radius:2px;margin-bottom:8px}
 
+.fin{margin-top:28px;padding-top:16px;border-top:1px dashed var(--line);text-align:center}
+.fin .mut{margin-top:6px;font-size:12px}
+button.hold{position:relative;overflow:hidden;display:block;width:100%;min-height:48px;background:none;border:1px solid var(--navy);color:var(--navy);font-size:13px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button.hold b{position:relative;z-index:1}
+button.hold .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--navy);opacity:.25}
+button.hold.holding .fill{width:100%;transition:width 3s linear}
 button.pri{display:block;width:100%;background:var(--navy);color:#fff;min-height:48px;font-size:14px;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:2px;font:700 13px var(--font);letter-spacing:.04em;text-transform:uppercase;max-width:90vw;z-index:9}
 .rest{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18);transition:background .2s}
@@ -196,7 +201,7 @@ const START=4,dayOf=n=>(n+START)%PER;
 const VIEWS=[['today','Today']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let todayISO=()=>iso(new Date());
+const todayISO=()=>iso(new Date());
 const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:NaN};
 const fmt=x=>String(+(+x).toFixed(1));
 
@@ -369,9 +374,9 @@ function vToday(){if(S.n>=TOTAL)return `<div class="card"><h2>Program done</h2><
   const d=draft(),vis=shown(d),gt=Object.fromEntries(groupsFor(d.day));
   if(CUR>=vis.length)CUR=0;
   const cards=vis.map(([s],j)=>{const g=s[0],inG=vis.filter(([x])=>x[0]===g),k=inG.findIndex(([x])=>x===s)+1;
-    return `<section class="cardx" data-i="${j}"><div class="grp"><span>${esc(gt[g])}</span><small>${k}/${inG.length}</small></div>${slotHTML(s,d.items[s])}</section>`}).join('');
+    return `<section class="cardx" data-i="${j}"><div class="grp"><span>${esc(gt[g])}</span><small>${k}/${inG.length}</small></div>${slotHTML(s,d.items[s])}${j===vis.length-1?`<div class="fin"><button class="hold" id="finBtn"><span class="fill"></span><b>Hold to finish session</b></button><div class="mut">Press and hold 3 s, then confirm</div></div>`:''}</section>`}).join('');
   const dots=vis.map(([s],j)=>{const it=d.items[s],dn=it.sets.every(z=>z.ok);return `<i data-dot="${j}" class="${dn?'d':''}${j===CUR?' c':''}"></i>`}).join('');
-  return `<div class="deck" id="deck">${cards}</div><div class="bottom"><div class="wrap"><div class="dots" id="dots">${dots}</div><button class="pri" data-act="finish">Finish session</button></div></div>`}
+  return `<div class="deck" id="deck">${cards}</div><div class="bottom"><div class="wrap"><div class="dots" id="dots">${dots}</div></div></div>`}
 function deckW(){const dk=document.getElementById('deck'),c=dk&&dk.querySelector('.cardx');return c?c.offsetWidth+32:1}
 function markDots(){document.querySelectorAll('#dots i').forEach((x,j)=>x.classList.toggle('c',j===CUR))}
 /* лента карточек занимает всё место от карточки до нижней панели — свайп работает в любой точке, а не только по самой карточке */
@@ -393,14 +398,18 @@ function finish(){UNDO=JSON.stringify(S);const d=S.draft;const items={};
     items[it.k]={k:it.k,u:it.u,side:it.side,tv:it.tv,tw:it.tw,n:it.n,tvs:it.tvs,dl:it.dl,eff:it.eff||'o',sets:it.sets.filter(s=>anyOk?s.ok:(s.v!=='')).map(s=>({v:s.v,w:s.w}))}}
   S.base=S.base||{};const pb=JSON.parse(JSON.stringify(S.base));const dl=DL(wkOf(d.i));if(!dl)for(const k in items)if(EX[k].G)recal(k,items[k],wkOf(d.i));
   S.log.push({i:d.i,week:wkOf(d.i),day:d.day,dl,date:todayISO(),items,pb});S.n++;S.draft=null;CUR=0;save();render();scrollTo(0,0);showUndo()}
-/* отмена последней сессии в любой момент: убрать запись из лога, вернуть веса (base) к состоянию до неё */
 let FORCE=false;
-function rebuildBase(log){const saved=todayISO;S.base={};try{for(const e of log){if(e.dl)continue;todayISO=()=>e.date;for(const k in e.items)if(EX[k]&&EX[k].G)recal(k,e.items[k],e.week)}}finally{todayISO=saved}}
-function undoLast(){const L=S.log[S.log.length-1];if(!L)return;
-  if(!confirm(`Undo last session (${dname(L)}, ${L.date})? It will be removed and you can do it again.`))return;
-  S.log.pop();S.n=Math.max(0,S.n-1);
-  if(L.pb)S.base=L.pb;else{try{rebuildBase(S.log)}catch(e){}}
-  S.draft=null;CUR=0;UNDO=null;document.getElementById('undo').hidden=true;FORCE=true;save();render();scrollTo(0,0)}
+/* завершение: удержание 3 с → подтверждение → второе подтверждение, если не все подходы отмечены */
+let HOLD=null;
+function holdEnd(){if(!HOLD)return;clearTimeout(HOLD.t);HOLD.b.classList.remove('holding');HOLD=null}
+function askFinish(){const d=S.draft;if(!d)return;const vis=shown(d);let tot=0,ok=0;for(const [s] of vis)for(const z of d.items[s].sets){tot++;if(z.ok)ok++}
+  if(!confirm(`Finish "${DAYS[d.day].t}"?\n\nSets done: ${ok} of ${tot}.`))return;
+  if(ok<tot&&!confirm(ok===0?'No sets are marked done. Really finish and save this session?':`${tot-ok} sets are not marked done. Finish anyway?`))return;
+  finish()}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#finBtn');if(!b)return;e.preventDefault();holdEnd();b.classList.add('holding');
+  HOLD={b,t:setTimeout(()=>{holdEnd();try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}askFinish()},3000)}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{if(HOLD&&(ev!=='pointerleave'||e.target===HOLD.b))holdEnd()},true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#finBtn'))e.preventDefault()});
 function showUndo(){const u=document.getElementById('undo');u.hidden=false;clearTimeout(showUndo.t);showUndo.t=setTimeout(()=>{u.hidden=true;UNDO=null},8000)}
 document.getElementById('undo').addEventListener('click',e=>{if(!e.target.closest('button')||!UNDO)return;S=JSON.parse(UNDO);UNDO=null;FORCE=true;save();render();document.getElementById('undo').hidden=true})
 
@@ -426,7 +435,7 @@ const V={today:vToday};
 function cur(){const h=location.hash.slice(1);return V[h]?h:'today'}
 function spine(){document.getElementById('spine').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<S.n?'d':i===S.n?'c':''}"${i<S.n?` data-s="${i}"`:''}></i>`).join('');
   const w=Math.min(WEEKS,wkOf(S.n)),d=S.n<TOTAL?draft():null;
-  const L=S.log[S.log.length-1];document.getElementById('hlast').innerHTML=L?`Last: ${esc(dname(L))} · ${esc(ago(L.date))} <button class="undolast" data-undolast="1">↶ Undo</button>`:'';
+  const L=S.log[S.log.length-1];document.getElementById('hlast').textContent=L?`Last: ${dname(L)} · ${ago(L.date)}`:'';
   document.getElementById('htitle').innerHTML=S.n>=TOTAL?`All ${TOTAL} sessions done`:`<span class="hs">Session ${S.n+1}/${TOTAL} · ≈ ${estMin(d)} min${DL(wkOf(S.n))?' · deload':''}</span>${esc(DAYS[d.day].t)}`}
 function render(){const c=cur();document.getElementById('view').innerHTML=V[c]();spine();bindDeck();
   const bb=document.querySelector('.bottom');document.documentElement.style.setProperty('--bb',(bb?bb.offsetHeight:0)+'px')}
@@ -444,8 +453,7 @@ V$.addEventListener('click',e=>{if(e.target.closest('a.yt'))return;const hs=e.ta
     if(it.side)timerStart(sec,'work',()=>timerStart(sec,'work',fin,'Side 2'),'Side 1');else timerStart(sec,'work',fin);render();return}
   if(b.dataset.ok){const [sl,j]=b.dataset.ok.split('.');const it=d.items[sl],s=it.sets[j];s.ok=!s.ok;if(s.ok)restStart(restFor(sl,+j));else restStop();
     if(s.ok)afterOk(sl);else{save();render()}return}
-  if(b.dataset.act==='finish')finish();
-  else if(b.dataset.act==='restart'){S.n=0;S.log=S.log.map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
+  if(b.dataset.act==='restart'){S.n=0;S.log=S.log.map(e=>Object.assign({},e,{week:0}));S.draft=null;save();render()}});
 /* ---------- таймер отдыха ---------- */
 const RT={end:0,ctx:null,nodes:[],iv:null};
 function beepAt(sec){try{if(!RT.ctx)RT.ctx=new (window.AudioContext||window.webkitAudioContext)();RT.ctx.resume();const now=RT.ctx.currentTime;RT.nodes=RT.nodes.filter(n=>{if(n.t>now+.05){try{n.os.stop()}catch(e){}return false}return true});
@@ -481,7 +489,6 @@ document.getElementById('syncBtn').addEventListener('click',()=>{const p=documen
 document.getElementById('sync').addEventListener('click',()=>sync());
 document.getElementById('syncSave').addEventListener('click',()=>{syncUrl=document.getElementById('syncUrl').value.trim();try{localStorage.setItem(SYNC_KEY,syncUrl)}catch(e){}document.getElementById('syncp').hidden=true;sync()});
 document.getElementById('syncOff').addEventListener('click',()=>{syncUrl='';try{localStorage.removeItem(SYNC_KEY)}catch(e){}document.getElementById('syncp').hidden=true;setStatus('')});
-document.getElementById('hlast').addEventListener('click',e=>{if(e.target.closest('[data-undolast]'))undoLast()});
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 render();sync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
