@@ -183,7 +183,7 @@ const EX={
  cr:{n:'Crunch',cue:'Ribs to pelvis, lower back stays down',u:'reps',ar:1,bw:1,r0:16,inc:2,cap:24,r1:12,wstep:5,how:'plate on chest',wmax:25},
  pp:{n:'Cable Pallof Press',cue:'Side-on to the cable at chest height, press straight out, hold 2 s, do not rotate',u:'reps',side:1,ar:1,bw:1,r0:10,inc:2,cap:16,r1:10,w0:15,wstep:5,wmax:60,how:'cable stack'},
  sp:{n:'Side Plank',cue:'Hips high, straight line',u:'sec',side:1,ar:1,bw:1,r0:30,inc:5,cap:60,r1:30,wstep:5,how:'plate on hip',wmax:25},
- hkr:{n:'Hanging Knee Raise',cue:'Dead hang, curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:10,inc:2,cap:20,r1:10,w0:0,wstep:5,wmax:25,how:'DB between feet'},
+ hkr:{n:'Hanging Knee Raise',cue:'Dead hang, curl the pelvis up, no swinging',u:'reps',ar:1,bw:1,r0:10,inc:1,cap:30,r1:10,w0:0,wstep:5,wmax:0},
  pl:{n:'Plank',cue:'Glutes squeezed, ribs down, straight line',u:'sec',ar:1,bw:1,r0:35,inc:5,cap:60,r1:30,wstep:10,how:'plate on back',wmax:45}};
 /* дни — это порядок сессий, а не дни недели.
    Порядок упражнений: одна мышца не идёт два раза подряд, где это возможно;
@@ -285,14 +285,18 @@ function dpCore(k,week){const e=EX[k],[lo,hi]=rng(k,week),LL=lastItems(k,2),L=LL
 /* пресс каждый день, цель растёт раз в блок (6 сессий), если все сессии прошлого блока выполнены:
    1) +2 повтора (+5 с планка) до потолка 24 / 60 с;  2) второй подход;
    3) (без второго подхода, чтобы пресс оставался коротким) потолок → +вес (блин/гантель/утяжелители) и повторы снова с 12 (планка с 30 с), дальше по кругу */
-function arTarget(k,week){const e=EX[k],L=lastItem(k);if(!L)return e.w0!=null?{n:1,v:e.r0,w:e.w0}:{n:1,v:e.r1,w:e.wstep,up:1}; /* старт сразу с небольшим весом (на турнике — без веса) */
+/* wmax:0 — упражнение только с весом тела (подъём ног в висе): растут одни повторы, +1 до 30, на потолке держим 30.
+   Старые сессии с весом в расчёт не берутся — счёт идёт от последней сессии без веса. */
+const arOk=(k,it)=>EX[k].wmax!==0||!(it.tw>0);
+const arLast=k=>lastItems(k,1e9).find(it=>arOk(k,it))||null;
+function arTarget(k,week){const e=EX[k],L=arLast(k);if(!L)return e.w0!=null?{n:1,v:e.r0,w:e.w0}:{n:1,v:e.r1,w:e.wstep,up:1}; /* старт сразу с небольшим весом (на турнике — без веса) */
   const w1=num(L.sets[0]&&L.sets[0].w),lw=isFinite(w1)?w1:(L.tw||0);
   /* «Easy» и всё сделано → +2 повтора (+5 с) уже в следующую сессию, не дожидаясь конца блока */
   const okL=L.sets.length>=L.n&&L.sets.every(s=>num(s.v)>=L.tv);
   if(okL&&L.eff==='e'&&!L.dl&&!DL(week)){if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc),w:lw};if(lw+e.wstep<=e.wmax)return{n:1,v:e.r1,w:lw+e.wstep,up:1}}
   if(week==null||L.week>=week)return{n:L.n,v:L.tv,w:lw};
   if(L.dl)return{n:Math.max(1,(lastItems(k,20).find(x=>!x.dl)||L).n),v:L.tv,w:lw};
-  const prev=S.log.filter(x=>x.week===L.week&&x.items[k]).map(x=>x.items[k]);
+  const prev=S.log.filter(x=>x.week===L.week&&x.items[k]&&arOk(k,x.items[k])).map(x=>x.items[k]);
   const ok=prev.every(it=>it.sets.length>=it.n&&it.sets.every(s=>num(s.v)>=it.tv));if(!ok||prev.some(it=>it.eff==='h'))return{n:L.n,v:L.tv,w:lw};
   const easy=prev.length&&prev.every(it=>it.eff==='e');
   if(L.tv<e.cap)return{n:L.n,v:Math.min(e.cap,L.tv+e.inc*(easy?2:1)),w:lw};
@@ -303,7 +307,7 @@ function plan(k,week,day){const e=EX[k],ph=PH(week),split=day!=null&&DAYS[day].m
   if(k==='pd')return{n:1,v:10,rest:10};
   if(k==='pec')return{n:1,v:30,rest:10};
   if(k==='po')return{n:1,v:45,rest:0};
-  if(e.ar){const t=arTarget(k,week);return DL(week)?{n:1,v:(lastItem(k)||{tv:t.v}).tv,w:t.w,dl:1,rest:15}:{n:t.n,v:t.v,w:t.w,up:t.up,rest:15}}
+  if(e.ar){const t=arTarget(k,week);return DL(week)?{n:1,v:(arLast(k)||{tv:t.v}).tv,w:t.w,dl:1,rest:15}:{n:t.n,v:t.v,w:t.w,up:t.up,rest:15}}
   const W=weight(k,week);if(DL(week)){const L=lastW(k);return{n:1,v:ph.r,w:L&&isFinite(L.w)?L.w:W.w,dl:1,rest:SHORT.has(k)?45:ph.rest}}
   /* в дни сплита осанка — 1 подход (её главный объём в дни осанки), чтобы тренировка не разрасталась */
   return{n:split?1:ph.n,v:ph.r,w:W.w,up:W.up,held:W.held,calib:W.calib,rest:SHORT.has(k)?45:ph.rest}}
@@ -349,7 +353,10 @@ const DRAFT_V=2;
 function newDraft(day){const i=S.n;const d={i,day,dv:DRAFT_V,items:{}};for(const [s,k] of slotsFor(day))d.items[s]=buildItem(k,i);return d}
 /* черновик пересобирается при новой логике прогрессии, если в нём ещё ничего не отмечено */
 function draft(){const d=S.draft;if(d&&d.dv!==DRAFT_V&&!Object.values(d.items||{}).some(it=>it.sets.some(z=>z.ok)))S.draft=null;
-  if(!S.draft||d.i!==S.n||!d.items||d.day!==dayOf(S.n)||slotsFor(d.day).some(([s,k])=>!d.items[s]||d.items[s].k!==k))S.draft=newDraft(dayOf(S.n));return S.draft}
+  if(!S.draft||d.i!==S.n||!d.items||d.day!==dayOf(S.n)||slotsFor(d.day).some(([s,k])=>!d.items[s]||d.items[s].k!==k))S.draft=newDraft(dayOf(S.n));
+  /* начатый черновик со старым планом «с весом» → пересобрать только это упражнение, если оно ещё не отмечено */
+  for(const s in S.draft.items){const it=S.draft.items[s];if(!arOk(it.k,it)&&!it.sets.some(z=>z.ok))S.draft.items[s]=buildItem(it.k,S.draft.i)}
+  return S.draft}
 const shown=d=>slotsFor(d.day);
 
 function slotHTML(slot,it){const e=EX[it.k],sec=it.u==='sec',kg=(!sec&&!e.bw)||(e.ar&&it.tw>0);
