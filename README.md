@@ -16,7 +16,11 @@ Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈
 - **Posture block:** session 1 is calibration (12 clean reps, ~4 in reserve). After every session the app recalibrates from what you logged:
   e1RM of the session → next weight along a slowing growth curve. Beat the target → weight goes up sooner; miss it → weight comes down.
   Blocks 1–6: 2×12 · 7–12: 2×10 · 13–17: 2×8.
-- **Abs every session** (Pallof press, crunch, side plank, hanging knee raise, plank), 1 set each, small weight from day 1: +2 reps (+5 s for planks) once per block up to 24 reps / 60 s, then +weight and back to 12 reps / 30 s. Weight: Pallof press — cable stack from 15 lb (10 → 16 reps per side, then +5 lb), crunch — plate on the chest, side plank — plate on the hip, hanging knee raise — bodyweight only, reps only (+1 rep per block, or +1 next session after Easy, up to 30, then hold 30), plank — plate on the back.
+- **Abs, rotated:** posture days — crunch, hanging knee raise, plank (build up to 3 sets); split days — Pallof press, side plank (build up to 2 sets per side). Each exercise ≈ 3×/week.
+  Ranges: crunch 10–15 (+5 lb, max 25), knee raise 8–12 (no weight; levels: knee raise → straight-leg raise → toes-to-bar), plank 30–45 s (+5 lb, max 45), side plank 30–45 s (+5 lb, max 25), Pallof 10–12 (+5 lb, max 60).
+  Order of growth: reps/seconds in every set (+1 rep / +5 s) → all sets at the top → one more set, starting at the bottom → final set count reached and all at the top → +weight, all sets back to the bottom.
+  A step comes after 2 successful sessions in a row at the same target, or right after one Easy. Hard holds; two misses in a row → one step back.
+  Start of this scheme (from the last 1-set results): crunch 2×12 @ 15 lb, knee raise 2×12 strict, plank 2×35 s @ 15 lb, side plank 2×35 s @ 15 lb, Pallof 1×12 @ 35 lb.
 - Sessions always go in order 1 → 6 → 1. Skipped calendar days change nothing: the next session is the next one in the rotation.
 - Open on iPhone → Share → **Add to Home Screen**. Works offline.
 
@@ -27,7 +31,7 @@ Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈
 - **Two-strike rule:** one bad session never drops the weight — the target repeats. Two misses in a row → −step.
 
 - **Rest is set per exercise:** squat 2:30, Smith presses and lat pulldown 2:00, arm isolation 1:15, posture row 1:15, face pull 1:00,
-  one-arm / per-side work and light scapular raises 0:45–1:00, abs 0:30. Compounds get ±15 s per 2 reps below/above 8.
+  one-arm / per-side work and light scapular raises 0:45–1:00, abs 0:30–1:00. Compounds get ±15 s per 2 reps below/above 8.
   After the last set: 0:45 if the next exercise hits a different muscle, otherwise the normal rest.
 
 - **Phases** (blocks 1–6 · 7–12 · 13–17): split rep ranges 8–12 → 6–10 → 5–8 for compounds, 10–15 → 8–12 → 6–10 for isolation. At a phase change the weight is recalculated (Epley) for the new range.
@@ -36,8 +40,8 @@ Weekly gym program + daily posture block, 100 sessions at 6 sessions a week (≈
 
 - **History without extra screens:** tap a filled square in the progress grid → that session's sets; tap an exercise's name plaque → its history (first vs last, last 20 sessions).
 
-- **Limits (no runaway sessions):** set counts never grow — split 3 sets (4 on squat/incline), posture 2 sets on posture days and 1 set on split days, abs 1 set
-  (legs day: Pallof press, crunch, plank only). Reps capped by phase ranges; abs weight capped (crunch/side plank 25 lb, plank 45 lb; hanging knee raise never gets weight).
+- **Limits (no runaway sessions):** set counts never grow — split 3 sets (4 on squat/incline), posture 2 sets on posture days and 1 set on split days, abs see above
+ . Reps capped by phase ranges; abs weight capped (crunch/side plank 25 lb, plank 45 lb; hanging knee raise never gets weight).
   Estimated time across all 100 sessions: posture 24–29 min, back 36–42, chest 38–43, legs 44–48.
 - **Plateau reset:** same weight for 3 sessions and no rep gain → about −10% (at least one step) and rebuild from the bottom of the range.
 
